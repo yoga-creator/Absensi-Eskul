@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absensi Ekstrakurikuler — Akses Guru Pembina</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --info: #0369a1;
+      --info-bg: #e0f2fe;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    header.app-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0284c7 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand h1 {
+      margin: 0 0 4px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sync-pill:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .sync-dot.online {
+      background: #4ade80;
+    }
+
+    .sync-dot.syncing {
+      background: #facc15;
+    }
+
+    .sync-dot.error {
+      background: #f87171;
+    }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .stat-box.h .stat-value { color: var(--success); }
+    .stat-box.s .stat-value { color: var(--warning); }
+    .stat-box.i .stat-value { color: var(--info); }
+    .stat-box.a .stat-value { color: var(--danger); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #166534;
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-bg);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: #334155;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-group {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    .status-btn {
+      width: 34px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #475569;
+    }
+
+    .status-btn.active-H {
+      background: var(--success-bg);
+      border-color: #86efac;
+      color: var(--success);
+    }
+
+    .status-btn.active-S {
+      background: var(--warning-bg);
+      border-color: #fde68a;
+      color: var(--warning);
+    }
+
+    .status-btn.active-I {
+      background: var(--info-bg);
+      border-color: #bae6fd;
+      color: var(--info);
+    }
+
+    .status-btn.active-A {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .note-input {
+      width: 100%;
+      min-width: 150px;
+      padding: 6px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.82rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-warn {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .badge-low {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .toast-container {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      max-width: 360px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    pre.code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media print {
+      header.app-header,
+      nav.tabs,
+      .no-print,
+      .toast-container,
+      .modal-backdrop {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="brand">
+        <h1>Absensi Ekstrakurikuler — Guru Pembina</h1>
+        <p>Input kehadiran per pertemuan, rekap otomatis, laporan semua pembina, &amp; sinkronisasi Google Sheets</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="sync-pill" id="btnOpenSyncModal" title="Pengaturan Google Apps Script">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncStatusText">Sheets: Offline</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnSyncNow">Sinkronkan</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="input">1. Input Absensi</button>
+      <button type="button" class="tab-btn" data-tab="rekap">2. Rekap Siswa</button>
+      <button type="button" class="tab-btn" data-tab="laporan">3. Laporan Semua Pembina</button>
+      <button type="button" class="tab-btn" data-tab="riwayat">4. Riwayat Sesi</button>
+      <button type="button" class="tab-btn" data-tab="anggota">5. Anggota &amp; Pembina</button>
+    </nav>
+
+    <!-- TAB 1: INPUT ABSENSI -->
+    <section id="tab-input" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Identitas Pertemuan</h2>
+            <p class="card-subtitle">Pilih pembina, jenis ekstrakurikuler, tanggal, dan pertemuan ke-</p>
+          </div>
+          <div class="toolbar-group">
+            <label style="font-size:0.84rem;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="chkAutoSync" checked />
+              Simpan otomatis ke Google Sheets
+            </label>
+          </div>
+        </div>
+
+        <div class="grid-form">
+          <div class="field">
+            <label for="sessPembina">Guru Pembina</label>
+            <select id="sessPembina"></select>
+          </div>
+          <div class="field">
+            <label for="sessEskul">Jenis Ekstrakurikuler</label>
+            <select id="sessEskul"></select>
+          </div>
+          <div class="field">
+            <label for="sessTanggal">Tanggal Pertemuan</label>
+            <input type="date" id="sessTanggal" />
+          </div>
+          <div class="field">
+            <label for="sessPertemuan">Pertemuan Ke-</label>
+            <input type="number" id="sessPertemuan" min="1" value="1" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label for="sessMateri">Topik / Materi Kegiatan</label>
+            <input type="text" id="sessMateri" placeholder="Contoh: Latihan PBB Dasar, Teknik Passing, Simulasi P3K" />
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">Total Anggota</div>
+            <div class="stat-value" id="statTotal">0</div>
+          </div>
+          <div class="stat-box h">
+            <div class="stat-label">Hadir (H)</div>
+            <div class="stat-value" id="statH">0</div>
+          </div>
+          <div class="stat-box s">
+            <div class="stat-label">Sakit (S)</div>
+            <div class="stat-value" id="statS">0</div>
+          </div>
+          <div class="stat-box i">
+            <div class="stat-label">Izin (I)</div>
+            <div class="stat-value" id="statI">0</div>
+          </div>
+          <div class="stat-box a">
+            <div class="stat-label">Alfa (A)</div>
+            <div class="stat-value" id="statA">0</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input type="text" id="searchInputMember" placeholder="Cari nama, NIS, atau kelas..." style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.86rem;" />
+            <button type="button" class="btn btn-secondary btn-sm" id="btnSetAllH">Set Semua Hadir (H)</button>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-success" id="btnSaveSession">Simpan Absensi Sesi</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:46px;">No</th>
+                <th>NIS / NISN</th>
+                <th>Nama Siswa</th>
+                <th>Kelas</th>
+                <th>Status Kehadiran</th>
+                <th>Keterangan / Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REKAP SISWA -->
+    <section id="tab-rekap" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Rekap Kehadiran Siswa</h2>
+            <p class="card-subtitle">Akumulasi kehadiran H, S, I, A dan persentase per siswa &amp; eskul</p>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportRekapCsv">Export CSV Rekap</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Cetak Laporan</button>
+          </div>
+        </div>
+
+        <div class="grid-form" style="margin-bottom:14px;">
+          <div class="field">
+            <label for="filterRekapPembina">Filter Pembina</label>
+            <select id="filterRekapPembina"></select>
+          </div>
+          <div class="field">
+            <label for="filterRekapEskul">Filter Ekstrakurikuler</label>
+            <select id="filterRekapEskul"></select>
+          </div>
+          <div class="field">
+            <label for="filterRekapKelas">Filter Kelas</label>
+            <select id="filterRekapKelas"></select>
+          </div>
+          <div class="field">
+            <label for="filterRekapSearch">Cari Nama / NIS</label>
+            <input type="text" id="filterRekapSearch" placeholder="Ketik nama atau NIS..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>NIS / NISN</th>
+                <th>Nama Siswa</th>
+                <th>Kelas</th>
+                <th>Eskul</th>
+                <th>Pembina</th>
+                <th>H</th>
+                <th>S</th>
+                <th>I</th>
+                <th>A</th>
+                <th>Total</th>
+                <th>% Hadir</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rekapTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LAPORAN SEMUA PEMBINA -->
+    <section id="tab-laporan" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Hasil Laporan Semua Pembina</h2>
+            <p class="card-subtitle">Ringkasan performa kehadiran seluruh pembina dan ekstrakurikuler</p>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportPembinaCsv">Export CSV Semua Pembina</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Cetak Laporan</button>
+          </div>
+        </div>
+
+        <div class="stats-row" id="laporanSummaryStats"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Guru Pembina</th>
+                <th>Ekstrakurikuler</th>
+                <th>Jumlah Sesi</th>
+                <th>Anggota Aktif</th>
+                <th>Hadir (H)</th>
+                <th>Sakit (S)</th>
+                <th>Izin (I)</th>
+                <th>Alfa (A)</th>
+                <th>Rata-rata % Hadir</th>
+              </tr>
+            </thead>
+            <tbody id="laporanPembinaBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: RIWAYAT SESI -->
+    <section id="tab-riwayat" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Riwayat Sesi Absensi</h2>
+            <p class="card-subtitle">Daftar seluruh sesi latihan yang telah tersimpan</p>
+          </div>
+          <div class="toolbar-group">
+            <select id="filterRiwayatEskul" style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.86rem;"></select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Pertemuan</th>
+                <th>Pembina</th>
+                <th>Eskul</th>
+                <th>Materi</th>
+                <th>H / S / I / A</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="riwayatTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ANGGOTA & PEMBINA -->
+    <section id="tab-anggota" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tambah Anggota Ekstrakurikuler</h2>
+            <p class="card-subtitle">Kelola data anggota per jenis eskul &amp; pembina</p>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnResetDemo">Reset Data Contoh</button>
+          </div>
+        </div>
+
+        <form id="formAddMember" class="grid-form">
+          <div class="field">
+            <label for="newNis">NIS / NISN</label>
+            <input type="text" id="newNis" required placeholder="Contoh: 2025010" />
+          </div>
+          <div class="field">
+            <label for="newNama">Nama Siswa</label>
+            <input type="text" id="newNama" required placeholder="Nama lengkap siswa" />
+          </div>
+          <div class="field">
+            <label for="newKelas">Kelas</label>
+            <input type="text" id="newKelas" required placeholder="Contoh: X IPA 1" />
+          </div>
+          <div class="field">
+            <label for="newEskul">Jenis Ekstrakurikuler</label>
+            <select id="newEskul"></select>
+          </div>
+          <div class="field">
+            <label for="newPembina">Guru Pembina</label>
+            <select id="newPembina"></select>
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;">
+            <button type="submit" class="btn btn-primary" style="width:100%;">+ Tambah Anggota</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Daftar Anggota Terdaftar (<span id="memberCountLabel">0</span>)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>NIS / NISN</th>
+                <th>Nama Siswa</th>
+                <th>Kelas</th>
+                <th>Eskul</th>
+                <th>Pembina</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="memberMasterBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL RIWAYAT PER SISWA -->
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="studentModalTitle">Riwayat Kehadiran Siswa</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseStudentModal">Tutup</button>
+      </div>
+      <div id="studentModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL GOOGLE SHEETS / APPS SCRIPT -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Koneksi Google Sheets (Apps Script Web App)</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseSyncModal">Tutup</button>
+      </div>
+      <p style="font-size:0.86rem;color:var(--muted);margin-top:0;">
+        Masukkan URL Web App Google Apps Script agar data absensi tersimpan otomatis ke Google Sheets bersama dan tersinkronisasi antar perangkat.
+      </p>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="gasWebAppUrl">Google Apps Script Web App URL</label>
+        <input type="url" id="gasWebAppUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+      </div>
+      <div class="toolbar" style="margin-bottom:16px;">
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveGasUrl">Simpan URL</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnTestSync">Tes &amp; Sinkronkan</button>
+        </div>
+        <span id="lastSyncInfo" style="font-size:0.78rem;color:var(--muted);">Belum pernah sinkron</span>
+      </div>
+      <details>
+        <summary style="cursor:pointer;font-weight:600;font-size:0.88rem;margin-bottom:8px;">Lihat / Salin Kode Google Apps Script</summary>
+        <pre class="code-box" id="gasScriptCode"></pre>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCopyGasCode">Salin Kode Apps Script</button>
+      </details>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const STORAGE_KEY = 'absensi_eskul_v1';
+    const CONFIG_KEY = 'absensi_eskul_gas_config_v1';
+
+    const PEMBINA_LIST = [
+      'Budi Santoso, S.Pd.',
+      'Ratna Wulandari, M.Pd.',
+      'Dedi Kurniawan, S.Kom.',
+      'Nurul Hidayah, S.Pd.'
+    ];
+
+    const ESKUL_LIST = [
+      'Pramuka',
+      'Paskibra',
+      'Basket',
+      'Futsal',
+      'PMR',
+      'Paduan Suara',
+      'KIR / Robotik'
+    ];
+
+    const GAS_CODE_TEMPLATE = `const SHEET_ABSENSI = 'Absensi_Log';
+const SHEET_SESI = 'Sesi_Log';
+
+function getOrCreateSheet_(name, headers) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) sheet = ss.insertSheet(name);
+  if (sheet.getLastRow() === 0 && headers && headers.length > 0) {
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+  }
+  return sheet;
+}
+
+function jsonResponse_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    const lock = LockService.getScriptLock();
+    lock.tryLock(10000);
+    const absensiSheet = getOrCreateSheet_(SHEET_ABSENSI, [
+      'id','sessionId','tanggal','pertemuanKe','pembina','eskul','materi','nis','nama','kelas','status','catatan','savedAt'
+    ]);
+    const sesiSheet = getOrCreateSheet_(SHEET_SESI, [
+      'sessionId','tanggal','pertemuanKe','pembina','eskul','materi','totalSiswa','hadir','sakit','izin','alfa','savedAt'
+    ]);
+    const payload = {
+      ok: true,
+      records: readRowsAsObjects_(absensiSheet),
+      sessions: readRowsAsObjects_(sesiSheet),
+      updatedAt: new Date().toISOString()
+    };
+    lock.releaseLock();
+    const callback = e && e.parameter && e.parameter.callback;
+    if (callback) {
+      return ContentService.createTextOutput(callback + '(' + JSON.stringify(payload) + ')')
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return jsonResponse_(payload);
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: err.message });
+  }
+}
+
+function readRowsAsObjects_(sheet) {
+  const lastRow = sheet.getLastRow();
+  const lastCol = sheet.getLastColumn();
+  if (lastRow < 2 || lastCol < 1) return [];
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  return sheet.getRange(2, 1, lastRow - 1, lastCol).getValues().map(row => {
+    const obj = {};
+    headers.forEach((h, i) => { obj[h] = row[i]; });
+    return obj;
+  });
+}
+
+function doPost(e) {
+  try {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(15000);
+    if (!e || !e.postData || !e.postData.contents) {
+      return jsonResponse_({ ok: false, error: 'Payload kosong' });
+    }
+    const body = JSON.parse(e.postData.contents);
+    const session = body.session || {};
+    const entries = Array.isArray(body.entries) ? body.entries : [];
+    const nowIso = new Date().toISOString();
+    const absensiSheet = getOrCreateSheet_(SHEET_ABSENSI, [
+      'id','sessionId','tanggal','pertemuanKe','pembina','eskul','materi','nis','nama','kelas','status','catatan','savedAt'
+    ]);
+    const sesiSheet = getOrCreateSheet_(SHEET_SESI, [
+      'sessionId','tanggal','pertemuanKe','pembina','eskul','materi','totalSiswa','hadir','sakit','izin','alfa','savedAt'
+    ]);
+    const sessionId = session.id || ('SES-' + Date.now());
+    const existingIds = sesiSheet.getLastRow() > 1
+      ? sesiSheet.getRange(2, 1, sesiSheet.getLastRow() - 1, 1).getValues().flat()
+      : [];
+    if (!existingIds.includes(sessionId)) {
+      sesiSheet.appendRow([
+        sessionId, session.tanggal || '', session.pertemuanKe || 1,
+        session.pembina || '', session.eskul || '', session.materi || '',
+        entries.length,
+        session.counts ? session.counts.H : 0,
+        session.counts ? session.counts.S : 0,
+        session.counts ? session.counts.I : 0,
+        session.counts ? session.counts.A : 0,
+        nowIso
+      ]);
+    }
+    if (entries.length > 0) {
+      const rows = entries.map((item, idx) => [
+        item.id || (sessionId + '-' + (idx + 1)),
+        sessionId, session.tanggal || item.tanggal || '',
+        session.pertemuanKe || item.pertemuanKe || 1,
+        session.pembina || item.pembina || '',
+        session.eskul || item.eskul || '',
+        session.materi || item.materi || '',
+        String(item.nis || ''), item.nama || '', item.kelas || '',
+        item.status || 'H', item.catatan || '', nowIso
+      ]);
+      absensiSheet.getRange(absensiSheet.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+    }
+    lock.releaseLock();
+    return jsonResponse_({ ok: true, sessionId, savedCount: entries.length, savedAt: nowIso });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: err.message });
+  }
+}`;
+
+    function createDemoData() {
+      const members = [
+        { id: 'M-1', nis: '2025001', nama: 'Ahmad Fauzi', kelas: 'X IPA 1', eskul: 'Pramuka', pembina: 'Budi Santoso, S.Pd.' },
+        { id: 'M-2', nis: '2025002', nama: 'Siti Rahmawati', kelas: 'X IPS 2', eskul: 'Pramuka', pembina: 'Budi Santoso, S.Pd.' },
+        { id: 'M-3', nis: '2025003', nama: 'Budi Santoso', kelas: 'XI TKJ 1', eskul: 'Paskibra', pembina: 'Ratna Wulandari, M.Pd.' },
+        { id: 'M-4', nis: '2025004', nama: 'Dewi Anggraini', kelas: 'XI MIPA 2', eskul: 'Paskibra', pembina: 'Ratna Wulandari, M.Pd.' },
+        { id: 'M-5', nis: '2025005', nama: 'Rizky Pratama', kelas: 'X RPL 1', eskul: 'Futsal', pembina: 'Dedi Kurniawan, S.Kom.' },
+        { id: 'M-6', nis: '2025006', nama: 'Nadia Putri', kelas: 'XI IPS 1', eskul: 'PMR', pembina: 'Nurul Hidayah, S.Pd.' }
+      ];
+      const sessions = [
+        {
+          id: 'SES-DEMO-1',
+          tanggal: '2026-12-05',
+          pertemuanKe: 1,
+          pembina: 'Budi Santoso, S.Pd.',
+          eskul: 'Pramuka',
+          materi: 'Sandi Morse & Pioneering',
+          counts: { H: 2, S: 0, I: 0, A: 0 }
+        },
+        {
+          id: 'SES-DEMO-2',
+          tanggal: '2026-12-06',
+          pertemuanKe: 1,
+          pembina: 'Ratna Wulandari, M.Pd.',
+          eskul: 'Paskibra',
+          materi: 'Baris-Berbaris Dasar',
+          counts: { H: 1, S: 1, I: 0, A: 0 }
+        }
+      ];
+      const records = [
+        { id: 'R-1', sessionId: 'SES-DEMO-1', tanggal: '2026-12-05', pertemuanKe: 1, pembina: 'Budi Santoso, S.Pd.', eskul: 'Pramuka', materi: 'Sandi Morse & Pioneering', nis: '2025001', nama: 'Ahmad Fauzi', kelas: 'X IPA 1', status: 'H', catatan: '' },
+        { id: 'R-2', sessionId: 'SES-DEMO-1', tanggal: '2026-12-05', pertemuanKe: 1, pembina: 'Budi Santoso, S.Pd.', eskul: 'Pramuka', materi: 'Sandi Morse & Pioneering', nis: '2025002', nama: 'Siti Rahmawati', kelas: 'X IPS 2', status: 'H', catatan: '' },
+        { id: 'R-3', sessionId: 'SES-DEMO-2', tanggal: '2026-12-06', pertemuanKe: 1, pembina: 'Ratna Wulandari, M.Pd.', eskul: 'Paskibra', materi: 'Baris-Berbaris Dasar', nis: '2025003', nama: 'Budi Santoso', kelas: 'XI TKJ 1', status: 'H', catatan: '' },
+        { id: 'R-4', sessionId: 'SES-DEMO-2', tanggal: '2026-12-06', pertemuanKe: 1, pembina: 'Ratna Wulandari, M.Pd.', eskul: 'Paskibra', materi: 'Baris-Berbaris Dasar', nis: '2025004', nama: 'Dewi Anggraini', kelas: 'XI MIPA 2', status: 'S', catatan: 'Demam ringan' }
+      ];
+      return { members, sessions, records };
+    }
+
+    let state = loadState();
+    let gasConfig = loadGasConfig();
+    let draftMap = {}; // memberId -> { status: 'H'|'S'|'I'|'A', catatan: '' }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            members: Array.isArray(parsed.members) ? parsed.members : [],
+            sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+            records: Array.isArray(parsed.records) ? parsed.records : []
+          };
+        }
+      } catch (e) {}
+      return createDemoData();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadGasConfig() {
+      try {
+        const raw = localStorage.getItem(CONFIG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { url: '', autoSync: true, lastSync: null };
+    }
+
+    function saveGasConfig() {
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(gasConfig));
+      updateSyncUI();
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function updateSyncUI(mode = null, customLabel = null) {
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncStatusText');
+      const info = document.getElementById('lastSyncInfo');
+      dot.className = 'sync-dot';
+
+      if (mode === 'syncing') {
+        dot.classList.add('syncing');
+        text.textContent = customLabel || 'Menyinkronkan...';
+      } else if (mode === 'error') {
+        dot.classList.add('error');
+        text.textContent = customLabel || 'Sheets: Gagal Sync';
+      } else if (gasConfig.url) {
+        dot.classList.add('online');
+        text.textContent = customLabel || 'Sheets: Terhubung';
+      } else {
+        text.textContent = customLabel || 'Sheets: Offline';
+      }
+
+      if (info) {
+        info.textContent = gasConfig.lastSync
+          ? 'Terakhir sinkron: ' + new Date(gasConfig.lastSync).toLocaleString('id-ID')
+          : 'Belum pernah sinkron';
+      }
+    }
+
+    function populateSelects() {
+      const pembinaSelects = ['sessPembina', 'newPembina'];
+      pembinaSelects.forEach(id => {
+        const el = document.getElementById(id);
+        const cur = el.value;
+        el.innerHTML = PEMBINA_LIST.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+        if (cur) el.value = cur;
+      });
+
+      const eskulSelects = ['sessEskul', 'newEskul'];
+      eskulSelects.forEach(id => {
+        const el = document.getElementById(id);
+        const cur = el.value;
+        el.innerHTML = ESKUL_LIST.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join('');
+        if (cur) el.value = cur;
+      });
+
+      const filterPembina = document.getElementById('filterRekapPembina');
+      const curFP = filterPembina.value;
+      filterPembina.innerHTML = '<option value="">Semua Pembina</option>' +
+        PEMBINA_LIST.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      filterPembina.value = curFP;
+
+      const filterEskul = document.getElementById('filterRekapEskul');
+      const curFE = filterEskul.value;
+      filterEskul.innerHTML = '<option value="">Semua Ekstrakurikuler</option>' +
+        ESKUL_LIST.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join('');
+      filterEskul.value = curFE;
+
+      const filterRiwayat = document.getElementById('filterRiwayatEskul');
+      const curFR = filterRiwayat.value;
+      filterRiwayat.innerHTML = '<option value="">Semua Eskul</option>' +
+        ESKUL_LIST.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join('');
+      filterRiwayat.value = curFR;
+
+      const classes = Array.from(new Set(state.members.map(m => m.kelas).filter(Boolean))).sort();
+      const filterKelas = document.getElementById('filterRekapKelas');
+      const curFK = filterKelas.value;
+      filterKelas.innerHTML = '<option value="">Semua Kelas</option>' +
+        classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      filterKelas.value = curFK;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getFilteredInputMembers() {
+      const eskul = document.getElementById('sessEskul').value;
+      const q = document.getElementById('searchInputMember').value.trim().toLowerCase();
+      return state.members.filter(m => {
+        if (eskul && m.eskul !== eskul) return false;
+        if (!q) return true;
+        return (
+          String(m.nama).toLowerCase().includes(q) ||
+          String(m.nis).toLowerCase().includes(q) ||
+          String(m.kelas).toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderInputTable() {
+      const members = getFilteredInputMembers();
+      const tbody = document.getElementById('attendanceTableBody');
+
+      members.forEach(m => {
+        if (!draftMap[m.id]) {
+          draftMap[m.id] = { status: 'H', catatan: '' };
+        }
+      });
+
+      if (members.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Tidak ada anggota terdaftar untuk ekstrakurikuler ini. Tambahkan di tab <strong>5. Anggota &amp; Pembina</strong>.</td></tr>`;
+      } else {
+        tbody.innerHTML = members.map((m, idx) => {
+          const d = draftMap[m.id] || { status: 'H', catatan: '' };
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td>${escapeHtml(m.nis)}</td>
+              <td><strong>${escapeHtml(m.nama)}</strong></td>
+              <td>${escapeHtml(m.kelas)}</td>
+              <td>
+                <div class="status-group">
+                  ${['H', 'S', 'I', 'A'].map(st => `
+                    <button type="button" class="status-btn ${d.status === st ? 'active-' + st : ''}"
+                      onclick="setDraftStatus('${m.id}', '${st}')">${st}</button>
+                  `).join('')}
+                </div>
+              </td>
+              <td>
+                <input type="text" class="note-input" value="${escapeHtml(d.catatan)}"
+                  placeholder="Keterangan..." oninput="setDraftNote('${m.id}', this.value)" />
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      updateInputStats(members);
+    }
+
+    function setDraftStatus(memberId, status) {
+      if (!draftMap[memberId]) draftMap[memberId] = { status: 'H', catatan: '' };
+      draftMap[memberId].status = status;
+      renderInputTable();
+    }
+
+    function setDraftNote(memberId, note) {
+      if (!draftMap[memberId]) draftMap[memberId] = { status: 'H', catatan: '' };
+      draftMap[memberId].catatan = note;
+    }
+
+    function updateInputStats(members = getFilteredInputMembers()) {
+      let h = 0, s = 0, i = 0, a = 0;
+      members.forEach(m => {
+        const st = (draftMap[m.id] && draftMap[m.id].status) || 'H';
+        if (st === 'H') h++;
+        else if (st === 'S') s++;
+        else if (st === 'I') i++;
+        else if (st === 'A') a++;
+      });
+      document.getElementById('statTotal').textContent = members.length;
+      document.getElementById('statH').textContent = h;
+      document.getElementById('statS').textContent = s;
+      document.getElementById('statI').textContent = i;
+      document.getElementById('statA').textContent = a;
+    }
+
+    async function saveCurrentSession() {
+      const members = getFilteredInputMembers();
+      if (members.length === 0) {
+        showToast('Tidak ada siswa untuk disimpan pada sesi ini.');
+        return;
+      }
+
+      const pembina = document.getElementById('sessPembina').value;
+      const eskul = document.getElementById('sessEskul').value;
+      const tanggal = document.getElementById('sessTanggal').value;
+      const pertemuanKe = Number(document.getElementById('sessPertemuan').value) || 1;
+      const materi = document.getElementById('sessMateri').value.trim();
+
+      if (!tanggal) {
+        showToast('Mohon isi tanggal pertemuan terlebih dahulu.');
+        return;
+      }
+
+      const sessionId = 'SES-' + Date.now();
+      const counts = { H: 0, S: 0, I: 0, A: 0 };
+
+      const entries = members.map((m, idx) => {
+        const d = draftMap[m.id] || { status: 'H', catatan: '' };
+        counts[d.status] = (counts[d.status] || 0) + 1;
+        return {
+          id: `${sessionId}-${idx + 1}`,
+          sessionId,
+          tanggal,
+          pertemuanKe,
+          pembina,
+          eskul,
+          materi,
+          nis: m.nis,
+          nama: m.nama,
+          kelas: m.kelas,
+          status: d.status,
+          catatan: d.catatan
+        };
+      });
+
+      const sessionObj = {
+        id: sessionId,
+        tanggal,
+        pertemuanKe,
+        pembina,
+        eskul,
+        materi,
+        counts
+      };
+
+      state.sessions.unshift(sessionObj);
+      state.records.push(...entries);
+      saveState();
+
+      document.getElementById('sessPertemuan').value = pertemuanKe + 1;
+      document.getElementById('sessMateri').value = '';
+      draftMap = {};
+      renderInputTable();
+      renderAllViews();
+
+      showToast(`Absensi tersimpan (${entries.length} siswa).`);
+
+      if (gasConfig.autoSync && gasConfig.url) {
+        await pushSessionToSheets(sessionObj, entries);
+      }
+    }
+
+    function computeStudentRecaps() {
+      const map = new Map();
+
+      state.members.forEach(m => {
+        const key = `${m.nis}__${m.eskul}`;
+        map.set(key, {
+          nis: m.nis,
+          nama: m.nama,
+          kelas: m.kelas,
+          eskul: m.eskul,
+          pembina: m.pembina,
+          H: 0,
+          S: 0,
+          I: 0,
+          A: 0
+        });
+      });
+
+      state.records.forEach(r => {
+        const key = `${r.nis}__${r.eskul}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            nis: r.nis,
+            nama: r.nama,
+            kelas: r.kelas,
+            eskul: r.eskul,
+            pembina: r.pembina || '-',
+            H: 0,
+            S: 0,
+            I: 0,
+            A: 0
+          });
+        }
+        const item = map.get(key);
+        if (r.pembina) item.pembina = r.pembina;
+        if (r.status === 'H') item.H++;
+        else if (r.status === 'S') item.S++;
+        else if (r.status === 'I') item.I++;
+        else if (r.status === 'A') item.A++;
+      });
+
+      return Array.from(map.values()).map(item => {
+        const total = item.H + item.S + item.I + item.A;
+        const pct = total > 0 ? Math.round((item.H / total) * 100) : 0;
+        return { ...item, total, pct };
+      });
+    }
+
+    function getFilteredRecaps() {
+      const fPembina = document.getElementById('filterRekapPembina').value;
+      const fEskul = document.getElementById('filterRekapEskul').value;
+      const fKelas = document.getElementById('filterRekapKelas').value;
+      const q = document.getElementById('filterRekapSearch').value.trim().toLowerCase();
+
+      return computeStudentRecaps().filter(r => {
+        if (fPembina && r.pembina !== fPembina) return false;
+        if (fEskul && r.eskul !== fEskul) return false;
+        if (fKelas && r.kelas !== fKelas) return false;
+        if (!q) return true;
+        return String(r.nama).toLowerCase().includes(q) || String(r.nis).toLowerCase().includes(q);
+      });
+    }
+
+    function renderRekapTable() {
+      const rows = getFilteredRecaps();
+      const tbody = document.getElementById('rekapTableBody');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="13" class="empty-state">Belum ada data rekap untuk filter yang dipilih.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, idx) => {
+        let badgeClass = 'badge-ok';
+        if (r.pct < 50) badgeClass = 'badge-low';
+        else if (r.pct < 75) badgeClass = 'badge-warn';
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(r.nis)}</td>
+            <td><strong>${escapeHtml(r.nama)}</strong></td>
+            <td>${escapeHtml(r.kelas)}</td>
+            <td>${escapeHtml(r.eskul)}</td>
+            <td>${escapeHtml(r.pembina)}</td>
+            <td>${r.H}</td>
+            <td>${r.S}</td>
+            <td>${r.I}</td>
+            <td>${r.A}</td>
+            <td><strong>${r.total}</strong></td>
+            <td><span class="badge ${badgeClass}">${r.pct}%</span></td>
+            <td>
+              <button type="button" class="btn btn-secondary btn-sm"
+                onclick="openStudentHistory('${escapeJs(r.nis)}', '${escapeJs(r.eskul)}', '${escapeJs(r.nama)}')">
+                Detail
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escapeJs(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function openStudentHistory(nis, eskul, nama) {
+      const list = state.records.filter(r => String(r.nis) === String(nis) && r.eskul === eskul);
+      document.getElementById('studentModalTitle').textContent = `Riwayat — ${nama} (${eskul})`;
+      const body = document.getElementById('studentModalBody');
+      if (list.length === 0) {
+        body.innerHTML = '<p class="empty-state">Belum ada catatan pertemuan untuk siswa ini.</p>';
+      } else {
+        body.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Pertemuan</th>
+                  <th>Materi</th>
+                  <th>Status</th>
+                  <th>Catatan</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(item => `
+                  <tr>
+                    <td>${escapeHtml(item.tanggal)}</td>
+                    <td>Ke-${escapeHtml(item.pertemuanKe)}</td>
+                    <td>${escapeHtml(item.materi || '-')}</td>
+                    <td><strong>${escapeHtml(item.status)}</strong></td>
+                    <td>${escapeHtml(item.catatan || '-')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      document.getElementById('studentModal').classList.add('open');
+    }
+
+    function computePembinaReports() {
+      const groupMap = new Map();
+
+      state.members.forEach(m => {
+        const pembina = m.pembina || 'Belum Ditentukan';
+        const eskul = m.eskul || '-';
+        const key = `${pembina}__${eskul}`;
+        if (!groupMap.has(key)) {
+          groupMap.set(key, {
+            pembina,
+            eskul,
+            sessionIds: new Set(),
+            memberNis: new Set(),
+            H: 0,
+            S: 0,
+            I: 0,
+            A: 0
+          });
+        }
+        groupMap.get(key).memberNis.add(String(m.nis));
+      });
+
+      state.sessions.forEach(s => {
+        const pembina = s.pembina || 'Belum Ditentukan';
+        const eskul = s.eskul || '-';
+        const key = `${pembina}__${eskul}`;
+        if (!groupMap.has(key)) {
+          groupMap.set(key, {
+            pembina,
+            eskul,
+            sessionIds: new Set(),
+            memberNis: new Set(),
+            H: 0,
+            S: 0,
+            I: 0,
+            A: 0
+          });
+        }
+        groupMap.get(key).sessionIds.add(s.id);
+      });
+
+      state.records.forEach(r => {
+        const pembina = r.pembina || 'Belum Ditentukan';
+        const eskul = r.eskul || '-';
+        const key = `${pembina}__${eskul}`;
+        if (!groupMap.has(key)) {
+          groupMap.set(key, {
+            pembina,
+            eskul,
+            sessionIds: new Set(),
+            memberNis: new Set(),
+            H: 0,
+            S: 0,
+            I: 0,
+            A: 0
+          });
+        }
+        const g = groupMap.get(key);
+        if (r.sessionId) g.sessionIds.add(r.sessionId);
+        if (r.nis) g.memberNis.add(String(r.nis));
+        if (r.status === 'H') g.H++;
+        else if (r.status === 'S') g.S++;
+        else if (r.status === 'I') g.I++;
+        else if (r.status === 'A') g.A++;
+      });
+
+      return Array.from(groupMap.values()).map(g => {
+        const total = g.H + g.S + g.I + g.A;
+        const avgPct = total > 0 ? Math.round((g.H / total) * 100) : 0;
+        return {
+          pembina: g.pembina,
+          eskul: g.eskul,
+          sessionCount: g.sessionIds.size,
+          memberCount: g.memberNis.size,
+          H: g.H,
+          S: g.S,
+          I: g.I,
+          A: g.A,
+          total,
+          avgPct
+        };
+      });
+    }
+
+    function renderLaporanPembina() {
+      const reports = computePembinaReports();
+      const totalSessions = state.sessions.length;
+      const totalH = state.records.filter(r => r.status === 'H').length;
+      const totalS = state.records.filter(r => r.status === 'S').length;
+      const totalI = state.records.filter(r => r.status === 'I').length;
+      const totalA = state.records.filter(r => r.status === 'A').length;
+      const overallTotal = totalH + totalS + totalI + totalA;
+      const overallPct = overallTotal > 0 ? Math.round((totalH / overallTotal) * 100) : 0;
+
+      document.getElementById('laporanSummaryStats').innerHTML = `
+        <div class="stat-box">
+          <div class="stat-label">Total Sesi Semua Pembina</div>
+          <div class="stat-value">${totalSessions}</div>
+        </div>
+        <div class="stat-box h">
+          <div class="stat-label">Total Hadir (H)</div>
+          <div class="stat-value">${totalH}</div>
+        </div>
+        <div class="stat-box s">
+          <div class="stat-label">Total Sakit (S)</div>
+          <div class="stat-value">${totalS}</div>
+        </div>
+        <div class="stat-box i">
+          <div class="stat-label">Total Izin (I)</div>
+          <div class="stat-value">${totalI}</div>
+        </div>
+        <div class="stat-box a">
+          <div class="stat-label">Total Alfa (A)</div>
+          <div class="stat-value">${totalA}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Rata-rata Kehadiran</div>
+          <div class="stat-value">${overallPct}%</div>
+        </div>
+      `;
+
+      const tbody = document.getElementById('laporanPembinaBody');
+      if (reports.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="empty-state">Belum ada data laporan pembina.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = reports.map((r, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${escapeHtml(r.pembina)}</strong></td>
+          <td>${escapeHtml(r.eskul)}</td>
+          <td>${r.sessionCount}</td>
+          <td>${r.memberCount}</td>
+          <td>${r.H}</td>
+          <td>${r.S}</td>
+          <td>${r.I}</td>
+          <td>${r.A}</td>
+          <td><span class="badge ${r.avgPct >= 75 ? 'badge-ok' : (r.avgPct >= 50 ? 'badge-warn' : 'badge-low')}">${r.avgPct}%</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRiwayatTable() {
+      const fEskul = document.getElementById('filterRiwayatEskul').value;
+      const list = state.sessions.filter(s => !fEskul || s.eskul === fEskul);
+      const tbody = document.getElementById('riwayatTableBody');
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Belum ada sesi absensi tersimpan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(s => {
+        const c = s.counts || { H: 0, S: 0, I: 0, A: 0 };
+        return `
+          <tr>
+            <td>${escapeHtml(s.tanggal)}</td>
+            <td>Ke-${escapeHtml(s.pertemuanKe)}</td>
+            <td>${escapeHtml(s.pembina)}</td>
+            <td><strong>${escapeHtml(s.eskul)}</strong></td>
+            <td>${escapeHtml(s.materi || '-')}</td>
+            <td>H:${c.H} · S:${c.S} · I:${c.I} · A:${c.A}</td>
+            <td>
+              <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteSession('${escapeJs(s.id)}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function deleteSession(sessionId) {
+      state.sessions = state.sessions.filter(s => s.id !== sessionId);
+      state.records = state.records.filter(r => r.sessionId !== sessionId);
+      saveState();
+      renderAllViews();
+      showToast('Sesi absensi dihapus.');
+    }
+
+    function renderMembersTable() {
+      document.getElementById('memberCountLabel').textContent = state.members.length;
+      const tbody = document.getElementById('memberMasterBody');
+      if (state.members.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Belum ada anggota terdaftar.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.members.map((m, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(m.nis)}</td>
+          <td><strong>${escapeHtml(m.nama)}</strong></td>
+          <td>${escapeHtml(m.kelas)}</td>
+          <td>${escapeHtml(m.eskul)}</td>
+          <td>${escapeHtml(m.pembina)}</td>
+          <td>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteMember('${escapeJs(m.id)}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteMember(id) {
+      state.members = state.members.filter(m => m.id !== id);
+      saveState();
+      populateSelects();
+      renderInputTable();
+      renderMembersTable();
+      showToast('Anggota dihapus.');
+    }
+
+    function exportCsv(filename, headers, rows) {
+      const csvLines = [
+        headers.map(h => `"${String(h).replace(/"/g, '""')}"`).join(','),
+        ...rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function pushSessionToSheets(sessionObj, entries) {
+      if (!gasConfig.url) return;
+      updateSyncUI('syncing', 'Mengirim ke Sheets...');
+      try {
+        await fetch(gasConfig.url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ session: sessionObj, entries })
+        });
+        gasConfig.lastSync = new Date().toISOString();
+        saveGasConfig();
+        updateSyncUI('online', 'Sheets: Tersimpan');
+        showToast('Terkirim ke Google Sheets.');
+      } catch (err) {
+        updateSyncUI('error', 'Sheets: Gagal Kirim');
+        showToast('Gagal mengirim ke Google Sheets.');
+      }
+    }
+
+    function fetchFromSheetsJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'absensiEskulCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const sep = url.includes('?') ? '&' : '?';
+
+        const cleanup = () => {
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout memuat data dari Google Sheets'));
+        }, 12000);
+
+        window[cbName] = (data) => {
+          clearTimeout(timer);
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('Gagal memuat skrip sinkronisasi'));
+        };
+
+        script.src = `${url}${sep}callback=${cbName}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function syncSharedData() {
+      if (!gasConfig.url) {
+        document.getElementById('syncModal').classList.add('open');
+        return;
+      }
+
+      updateSyncUI('syncing', 'Sinkronisasi...');
+      try {
+        const data = await fetchFromSheetsJsonp(gasConfig.url);
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || 'Respons tidak valid');
+        }
+
+        const remoteSessions = Array.isArray(data.sessions) ? data.sessions : [];
+        const remoteRecords = Array.isArray(data.records) ? data.records : [];
+
+        const existingSessionIds = new Set(state.sessions.map(s => String(s.id)));
+        remoteSessions.forEach(rs => {
+          const sid = String(rs.sessionId || rs.id || '');
+          if (sid && !existingSessionIds.has(sid)) {
+            existingSessionIds.add(sid);
+            state.sessions.push({
+              id: sid,
+              tanggal: rs.tanggal || '',
+              pertemuanKe: Number(rs.pertemuanKe) || 1,
+              pembina: rs.pembina || '',
+              eskul: rs.eskul || '',
+              materi: rs.materi || '',
+              counts: {
+                H: Number(rs.hadir) || 0,
+                S: Number(rs.sakit) || 0,
+                I: Number(rs.izin) || 0,
+                A: Number(rs.alfa) || 0
+              }
+            });
+          }
+        });
+
+        const existingRecordIds = new Set(state.records.map(r => String(r.id)));
+        remoteRecords.forEach(rr => {
+          const rid = String(rr.id || '');
+          if (rid && !existingRecordIds.has(rid)) {
+            existingRecordIds.add(rid);
+            state.records.push({
+              id: rid,
+              sessionId: String(rr.sessionId || ''),
+              tanggal: rr.tanggal || '',
+              pertemuanKe: Number(rr.pertemuanKe) || 1,
+              pembina: rr.pembina || '',
+              eskul: rr.eskul || '',
+              materi: rr.materi || '',
+              nis: String(rr.nis || ''),
+              nama: rr.nama || '',
+              kelas: rr.kelas || '',
+              status: rr.status || 'H',
+              catatan: rr.catatan || ''
+            });
+          }
+        });
+
+        state.sessions.sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+        saveState();
+
+        gasConfig.lastSync = new Date().toISOString();
+        saveGasConfig();
+        populateSelects();
+        renderAllViews();
+        updateSyncUI('online', 'Sheets: Tersinkron');
+        showToast('Data bersama berhasil disinkronkan.');
+      } catch (err) {
+        updateSyncUI('error', 'Sheets: Gagal Sync');
+        showToast('Sinkronisasi gagal: ' + err.message);
+      }
+    }
+
+    function renderAllViews() {
+      renderRekapTable();
+      renderLaporanPembina();
+      renderRiwayatTable();
+      renderMembersTable();
+    }
+
+    function initEvents() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById('tab-' + tab).classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('sessEskul').addEventListener('change', () => {
+        draftMap = {};
+        renderInputTable();
+      });
+      document.getElementById('searchInputMember').addEventListener('input', () => renderInputTable());
+
+      document.getElementById('btnSetAllH').addEventListener('click', () => {
+        getFilteredInputMembers().forEach(m => {
+          draftMap[m.id] = {
+            status: 'H',
+            catatan: (draftMap[m.id] && draftMap[m.id].catatan) || ''
+          };
+        });
+        renderInputTable();
+        showToast('Semua siswa ditandai Hadir (H).');
+      });
+
+      document.getElementById('btnSaveSession').addEventListener('click', saveCurrentSession);
+
+      ['filterRekapPembina', 'filterRekapEskul', 'filterRekapKelas'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderRekapTable);
+      });
+      document.getElementById('filterRekapSearch').addEventListener('input', renderRekapTable);
+      document.getElementById('filterRiwayatEskul').addEventListener('change', renderRiwayatTable);
+
+      document.getElementById('btnExportRekapCsv').addEventListener('click', () => {
+        const rows = getFilteredRecaps().map((r, idx) => [
+          idx + 1, r.nis, r.nama, r.kelas, r.eskul, r.pembina, r.H, r.S, r.I, r.A, r.total, r.pct + '%'
+        ]);
+        exportCsv(
+          'rekap-kehadiran-siswa.csv',
+          ['No', 'NIS', 'Nama Siswa', 'Kelas', 'Eskul', 'Pembina', 'H', 'S', 'I', 'A', 'Total', '% Hadir'],
+          rows
+        );
+      });
+
+      document.getElementById('btnExportPembinaCsv').addEventListener('click', () => {
+        const rows = computePembinaReports().map((r, idx) => [
+          idx + 1, r.pembina, r.eskul, r.sessionCount, r.memberCount, r.H, r.S, r.I, r.A, r.avgPct + '%'
+        ]);
+        exportCsv(
+          'laporan-semua-pembina.csv',
+          ['No', 'Guru Pembina', 'Ekstrakurikuler', 'Jumlah Sesi', 'Anggota Aktif', 'H', 'S', 'I', 'A', 'Rata-rata % Hadir'],
+          rows
+        );
+      });
+
+      document.getElementById('formAddMember').addEventListener('submit', e => {
+        e.preventDefault();
+        const nis = document.getElementById('newNis').value.trim();
+        const nama = document.getElementById('newNama').value.trim();
+        const kelas = document.getElementById('newKelas').value.trim();
+        const eskul = document.getElementById('newEskul').value;
+        const pembina = document.getElementById('newPembina').value;
+
+        if (!nis || !nama || !kelas) return;
+        state.members.push({
+          id: 'M-' + Date.now(),
+          nis,
+          nama,
+          kelas,
+          eskul,
+          pembina
+        });
+        saveState();
+        e.target.reset();
+        populateSelects();
+        renderInputTable();
+        renderMembersTable();
+        showToast('Anggota baru ditambahkan.');
+      });
+
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        state = createDemoData();
+        draftMap = {};
+        saveState();
+        populateSelects();
+        renderInputTable();
+        renderAllViews();
+        showToast('Data contoh berhasil direset.');
+      });
+
+      document.getElementById('btnCloseStudentModal').addEventListener('click', () => {
+        document.getElementById('studentModal').classList.remove('open');
+      });
+
+      document.getElementById('btnOpenSyncModal').addEventListener('click', () => {
+        document.getElementById('gasWebAppUrl').value = gasConfig.url || '';
+        document.getElementById('syncModal').classList.add('open');
+      });
+
+      document.getElementById('btnCloseSyncModal').addEventListener('click', () => {
+        document.getElementById('syncModal').classList.remove('open');
+      });
+
+      document.getElementById('btnSaveGasUrl').addEventListener('click', () => {
+        gasConfig.url = document.getElementById('gasWebAppUrl').value.trim();
+        saveGasConfig();
+        showToast('URL Google Apps Script disimpan.');
+      });
+
+      document.getElementById('btnTestSync').addEventListener('click', async () => {
+        gasConfig.url = document.getElementById('gasWebAppUrl').value.trim();
+        saveGasConfig();
+        await syncSharedData();
+      });
+
+      document.getElementById('btnSyncNow').addEventListener('click', syncSharedData);
+
+      document.getElementById('chkAutoSync').checked = Boolean(gasConfig.autoSync);
+      document.getElementById('chkAutoSync').addEventListener('change', e => {
+        gasConfig.autoSync = e.target.checked;
+        saveGasConfig();
+      });
+
+      document.getElementById('gasScriptCode').textContent = GAS_CODE_TEMPLATE;
+      document.getElementById('btnCopyGasCode').addEventListener('click', () => {
+        navigator.clipboard?.writeText(GAS_CODE_TEMPLATE);
+        showToast('Kode Google Apps Script disalin.');
+      });
+    }
+
+    document.getElementById('sessTanggal').value = new Date().toISOString().slice(0, 10);
+    populateSelects();
+    initEvents();
+    updateSyncUI();
+    renderInputTable();
+    renderAllViews();
+
+    if (gasConfig.url && gasConfig.autoSync) {
+      syncSharedData();
+    }
+  </script>
+</body>
+</html>
