@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EskulKu — Sistem Manajemen &amp; Rekapitulasi Ekstrakurikuler</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    .print-only-header {
+      display: none;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      .print-only-header {
+        display: block !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+    }
+    .hero-gradient {
+      background:
+        radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 90% 15%, rgba(16, 185, 129, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(99, 102, 241, 0.07) 0%, transparent 50%);
+    }
+    .card-elevated {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card-elevated:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.12);
+      border-color: #cbd5e1;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 hero-gradient text-slate-800 antialiased selection:bg-blue-600 selection:text-white min-h-screen">
+
+  <!-- Toast Notifikasi -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none no-print"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LAYAR LOGIN GMAIL                                                     -->
+  <!-- ===================================================================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-xl glass-panel rounded-3xl border border-slate-200/90 shadow-xl p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-lg shadow-blue-600/25">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">EskulKu</h1>
+        <p class="text-sm text-slate-500">
+          Masuk menggunakan akun <span class="font-semibold text-slate-700">Gmail</span> untuk mengelola guru pembina, ekstrakurikuler, siswa asli, kehadiran, nilai, dan rekapitulasi otomatis.
+        </p>
+      </div>
+
+      <!-- Tombol Google Sign-In / Masuk Cepat Akun Gmail Tersimpan -->
+      <div class="space-y-3">
+        <div id="googleSignInButtonContainer" class="flex justify-center min-h-[42px]"></div>
+
+        <button
+          type="button"
+          onclick="triggerQuickGmailModal()"
+          class="w-full inline-flex items-center justify-center gap-3 px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm shadow-sm transition"
+        >
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.21z" />
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z" />
+            <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.58H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.42l3.99-3.14z" />
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.58l3.99 3.14c.95-2.85 3.6-4.97 6.72-4.97z" />
+          </svg>
+          <span>Masuk dengan Akun Gmail</span>
+        </button>
+      </div>
+
+      <!-- Daftar Akun Gmail yang Pernah Digunakan -->
+      <div id="savedAccountsSection" class="hidden space-y-2 pt-2 border-t border-slate-100">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Akun Gmail Tersimpan di Perangkat Ini</p>
+        <div id="savedAccountsList" class="space-y-2 max-h-40 overflow-y-auto custom-scrollbar"></div>
+      </div>
+
+      <!-- Form Masuk Gmail Langsung -->
+      <form id="gmailLoginForm" onsubmit="handleGmailFormLogin(event)" class="space-y-4 pt-2 border-t border-slate-100">
+        <div>
+          <label for="loginGmailEmail" class="block text-xs font-semibold text-slate-700 mb-1">Alamat Gmail Guru / Pembina *</label>
+          <input
+            type="email"
+            id="loginGmailEmail"
+            required
+            placeholder="nama.guru@gmail.com"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm outline-none transition"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">Gunakan alamat <span class="font-medium text-slate-600">@gmail.com</span>. Data setiap akun disimpan terpisah dan dimulai kosong untuk input data asli.</p>
+        </div>
+
+        <div>
+          <label for="loginGmailName" class="block text-xs font-semibold text-slate-700 mb-1">Nama Tampilan Guru / Pembina</label>
+          <input
+            type="text"
+            id="loginGmailName"
+            placeholder="Contoh: Budi Santoso, S.Pd."
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm outline-none transition"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm"
+        >
+          <span>Lanjutkan ke Workspace Eskul</span>
+        </button>
+      </form>
+
+      <!-- Pengaturan Opsional Google Identity Client ID -->
+      <details class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-xs text-slate-600">
+        <summary class="font-semibold text-slate-700 cursor-pointer select-none">Konfigurasi Google OAuth Client ID (Opsional)</summary>
+        <div class="mt-3 space-y-2">
+          <p class="text-[11px] text-slate-500">
+            Jika ingin menampilkan tombol resmi Google Identity Services pop-up, masukkan Google Client ID Anda di bawah ini.
+          </p>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="googleClientIdInput"
+              placeholder="xxxx.apps.googleusercontent.com"
+              class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-blue-500"
+            />
+            <button
+              type="button"
+              onclick="saveGoogleClientId()"
+              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs transition"
+            >
+              Simpan
+            </button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APLIKASI UTAMA (SETELAH LOGIN GMAIL)                                  -->
+  <!-- ===================================================================== -->
+  <div id="appShell" class="min-h-screen flex flex-col hidden">
+
+    <!-- Header Cetak -->
+    <div class="print-only-header px-6 py-4 border-b border-slate-300 mb-4">
+      <h1 class="text-xl font-bold text-slate-900">LAPORAN REKAPITULASI KEGIATAN &amp; NILAI EKSTRAKURIKULER</h1>
+      <p id="printMetaInfo" class="text-xs text-slate-600 mt-1"></p>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 glass-panel border-b border-slate-200/90 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+          <!-- Brand + Profil Gmail Aktif -->
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-sm shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-lg tracking-tight text-slate-900">EskulKu</span>
+                  <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Rekap Otomatis
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500">Manajemen Guru, Eskul, Siswa &amp; Penilaian</p>
+              </div>
+            </div>
+
+            <!-- Info Akun Gmail & Tombol Keluar -->
+            <div class="flex items-center gap-2.5 lg:hidden">
+              <div id="mobileUserAvatar" class="w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">G</div>
+              <button
+                type="button"
+                onclick="logoutGmail()"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition"
+              >
+                Keluar
+              </button>
+            </div>
+          </div>
+
+          <!-- Navigasi Tab Utama -->
+          <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/70 overflow-x-auto custom-scrollbar">
+            <button
+              id="tab-input"
+              type="button"
+              onclick="switchTab('input')"
+              class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-blue-700 shadow-sm"
+            >
+              <span>Input Guru Pembina</span>
+            </button>
+            <button
+              id="tab-rekap"
+              type="button"
+              onclick="switchTab('rekap')"
+              class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:text-slate-900"
+            >
+              <span>Rekapitulasi</span>
+            </button>
+            <button
+              id="tab-kelola"
+              type="button"
+              onclick="switchTab('kelola')"
+              class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:text-slate-900"
+            >
+              <span>Input Guru, Eskul &amp; Siswa</span>
+            </button>
+          </nav>
+
+          <!-- Profil Gmail Desktop -->
+          <div class="hidden lg:flex items-center gap-3">
+            <div class="text-right">
+              <div id="desktopUserName" class="text-xs font-bold text-slate-900">Guru Pembina</div>
+              <div id="desktopUserEmail" class="text-[11px] text-slate-500">akun@gmail.com</div>
+            </div>
+            <div id="desktopUserAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-white text-xs font-bold flex items-center justify-center shadow-sm">
+              G
+            </div>
+            <button
+              type="button"
+              onclick="logoutGmail()"
+              class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition"
+            >
+              Keluar
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- =================================================================== -->
+      <!-- TAB 1: INPUT GURU PEMBINA (KEHADIRAN & NILAI)                      -->
+      <!-- =================================================================== -->
+      <section id="section-input" class="space-y-6">
+        <!-- Kartu Pengaturan Sesi Pertemuan -->
+        <div class="card-elevated bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 no-print">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Form Input Pertemuan &amp; Penilaian Guru Pembina</h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Pilih ekstrakurikuler, guru pembina, tanggal, dan topik latihan, lalu catat kehadiran (<span class="font-semibold text-emerald-700">H</span>/<span class="font-semibold text-amber-700">I</span>/<span class="font-semibold text-sky-700">S</span>/<span class="font-semibold text-rose-700">A</span>) serta nilai/predikat siswa.
+              </p>
+            </div>
+            <span id="sessionBadgeStatus" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 self-start sm:self-auto">
+              Sesi Baru
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="inputEskulSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">Ekstrakurikuler</label>
+              <select
+                id="inputEskulSelect"
+                onchange="handleInputEskulChange()"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm font-medium text-slate-800 outline-none transition"
+              ></select>
+            </div>
+
+            <div>
+              <label for="inputGuruSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">Guru Pembina</label>
+              <select
+                id="inputGuruSelect"
+                onchange="handleInputMetaChange()"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm font-medium text-slate-800 outline-none transition"
+              ></select>
+            </div>
+
+            <div>
+              <label for="inputDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Pertemuan</label>
+              <input
+                type="date"
+                id="inputDate"
+                onchange="handleInputMetaChange()"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm font-medium text-slate-800 outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label for="inputTopic" class="block text-xs font-semibold text-slate-700 mb-1.5">Materi / Topik Latihan</label>
+              <input
+                type="text"
+                id="inputTopic"
+                oninput="handleInputMetaChange()"
+                placeholder="Contoh: Latihan Dasar &amp; Evaluasi"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition"
+              />
+            </div>
+          </div>
+
+          <!-- Aksi Cepat Kehadiran Massal -->
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-slate-500 mr-1">Set Massal:</span>
+              <button type="button" onclick="markAllAttendance('H')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+                Semua Hadir (H)
+              </button>
+              <button type="button" onclick="markAllAttendance('I')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition">
+                Semua Izin (I)
+              </button>
+              <button type="button" onclick="markAllAttendance('S')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition">
+                Semua Sakit (S)
+              </button>
+              <button type="button" onclick="markAllAttendance('A')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                Semua Alpha (A)
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="resetDraftForm()"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition"
+              >
+                Reset Form
+              </button>
+              <button
+                type="button"
+                onclick="saveSessionRecord()"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Simpan &amp; Rekap Otomatis</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Input Kehadiran & Nilai Siswa -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 id="inputTableTitle" class="font-bold text-slate-900 text-base">Daftar Siswa Terdaftar</h3>
+              <p id="inputTableSubtitle" class="text-xs text-slate-500">Pilih status kehadiran dan masukkan nilai (0-100) atau predikat (A/B/C/D).</p>
+            </div>
+            <div id="draftLiveSummary" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold"></div>
+          </div>
+
+          <div id="inputStudentTableContainer" class="overflow-x-auto custom-scrollbar"></div>
+        </div>
+
+        <!-- Riwayat Sesi Tersimpan -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden no-print">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Riwayat Pertemuan Tercatat</h3>
+              <p class="text-xs text-slate-500">Klik "Muat ke Form" untuk mengedit sesi sebelumnya atau "Hapus" untuk membatalkan sesi.</p>
+            </div>
+            <span id="sessionCountBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">0 Sesi</span>
+          </div>
+          <div id="sessionHistoryContainer" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: REKAPITULASI OTOMATIS                                        -->
+      <!-- =================================================================== -->
+      <section id="section-rekap" class="space-y-6 hidden">
+        <!-- Filter & Ekspor -->
+        <div class="card-elevated bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 no-print">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
+              <div>
+                <label for="filterRekapEskul" class="block text-xs font-semibold text-slate-700 mb-1.5">Filter Ekstrakurikuler</label>
+                <select
+                  id="filterRekapEskul"
+                  onchange="renderRekapTab()"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 px-3.5 py-2.5 text-sm font-medium outline-none transition"
+                ></select>
+              </div>
+
+              <div>
+                <label for="filterRekapGuru" class="block text-xs font-semibold text-slate-700 mb-1.5">Filter Guru Pembina</label>
+                <select
+                  id="filterRekapGuru"
+                  onchange="renderRekapTab()"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 px-3.5 py-2.5 text-sm font-medium outline-none transition"
+                ></select>
+              </div>
+
+              <div>
+                <label for="filterRekapSearch" class="block text-xs font-semibold text-slate-700 mb-1.5">Cari Nama / NIS / Kelas</label>
+                <input
+                  type="text"
+                  id="filterRekapSearch"
+                  oninput="renderRekapTab()"
+                  placeholder="Ketik kata kunci..."
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 px-3.5 py-2.5 text-sm outline-none transition"
+                />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="exportRekapCSV()"
+                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Export CSV</span>
+              </button>
+              <button
+                type="button"
+                onclick="window.print()"
+                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-800 hover:bg-slate-900 shadow-sm transition"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                <span>Cetak</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu Statistik Ringkasan -->
+        <div id="rekapSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Tabel Rekapitulasi Per Siswa -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+          <div class="px-5 py-4 border-b border-slate-100">
+            <h3 class="font-bold text-slate-900 text-base">Rekapitulasi Kehadiran &amp; Nilai Siswa</h3>
+            <p class="text-xs text-slate-500">Dihitung otomatis dari seluruh pertemuan yang telah disimpan guru pembina.</p>
+          </div>
+          <div id="rekapStudentTableContainer" class="overflow-x-auto custom-scrollbar"></div>
+        </div>
+
+        <!-- Tabel Rekapitulasi Per Ekstrakurikuler & Guru Pembina -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+          <div class="px-5 py-4 border-b border-slate-100">
+            <h3 class="font-bold text-slate-900 text-base">Rekapitulasi Per Ekstrakurikuler &amp; Guru Pembina</h3>
+            <p class="text-xs text-slate-500">Ringkasan jumlah anggota, jumlah pertemuan, rata-rata kehadiran, dan nilai rata-rata per eskul.</p>
+          </div>
+          <div id="rekapEskulTableContainer" class="overflow-x-auto custom-scrollbar"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 3: INPUT GURU, ESKUL & SISWA                                    -->
+      <!-- =================================================================== -->
+      <section id="section-kelola" class="space-y-6 hidden">
+        <!-- Banner Header Tab Kelola -->
+        <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-3xl shadow-md p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-blue-200 text-[11px] font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>Master Data Guru Pembina, Ekstrakurikuler &amp; Siswa</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Input &amp; Kelola Guru, Eskul, serta Siswa</h2>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
+              Kelola data guru pembina secara terpisah maupun bersamaan dengan ekstrakurikuler, lalu daftarkan siswa asli ke satu atau beberapa ekstrakurikuler.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="clearAllAccountData()"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/30 transition self-start lg:self-auto shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span>Bersihkan Semua Data Akun</span>
+          </button>
+        </div>
+
+        <!-- Baris Form 1: Input Guru Pembina & Input Ekstrakurikuler -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Form Khusus Input Guru Pembina -->
+          <div class="card-elevated bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 id="guruFormTitle" class="font-bold text-slate-900 text-base">Input Guru Pembina</h3>
+                  <p class="text-xs text-slate-500">Tambah atau perbarui profil guru pembina agar siap dipilih di eskul &amp; sesi.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                id="cancelEditGuruBtn"
+                onclick="cancelEditGuru()"
+                class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 underline"
+              >
+                Batal Edit
+              </button>
+            </div>
+
+            <form id="formAddGuru" onsubmit="handleSaveGuru(event)" class="space-y-3.5">
+              <input type="hidden" id="editingGuruId" value="" />
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="newGuruNip" class="block text-xs font-semibold text-slate-700 mb-1">NIP / NUPTK</label>
+                  <input
+                    type="text"
+                    id="newGuruNip"
+                    placeholder="Opsional"
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 px-3.5 py-2.5 text-sm outline-none transition"
+                  />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="newGuruName" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Guru Pembina *</label>
+                  <input
+                    type="text"
+                    id="newGuruName"
+                    required
+                    placeholder="Contoh: Dra. Siti Aminah, M.Pd."
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 px-3.5 py-2.5 text-sm outline-none transition"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="newGuruPhone" class="block text-xs font-semibold text-slate-700 mb-1">No. HP / WA</label>
+                  <input
+                    type="text"
+                    id="newGuruPhone"
+                    placeholder="Contoh: 0812xxxxxxxx"
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 px-3.5 py-2.5 text-sm outline-none transition"
+                  />
+                </div>
+                <div>
+                  <label for="newGuruNote" class="block text-xs font-semibold text-slate-700 mb-1">Keterangan / Jabatan</label>
+                  <input
+                    type="text"
+                    id="newGuruNote"
+                    placeholder="Contoh: Pembina Senior / Koordinator"
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 px-3.5 py-2.5 text-sm outline-none transition"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                id="submitGuruBtn"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition shadow-sm"
+              >
+                <span>+ Simpan Data Guru Pembina</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Form Eskul -->
+          <div class="card-elevated bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 id="eskulFormTitle" class="font-bold text-slate-900 text-base">Input Ekstrakurikuler</h3>
+                  <p class="text-xs text-slate-500">Buat atau perbarui ekstrakurikuler, pilih atau ketik guru pembina, dan jadwal.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                id="cancelEditEskulBtn"
+                onclick="cancelEditEskul()"
+                class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 underline"
+              >
+                Batal Edit
+              </button>
+            </div>
+
+            <form id="formAddEskul" onsubmit="handleSaveEskul(event)" class="space-y-3.5">
+              <input type="hidden" id="editingEskulId" value="" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="newEskulName" class="block text-xs font-semibold text-slate-700 mb-1">Nama Ekstrakurikuler *</label>
+                  <input
+                    type="text"
+                    id="newEskulName"
+                    required
+                    placeholder="Contoh: Pramuka / Paskibra / PMR"
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm outline-none transition"
+                  />
+                </div>
+
+                <div>
+                  <label for="newEskulGuru" class="block text-xs font-semibold text-slate-700 mb-1">Guru Pembina *</label>
+                  <input
+                    type="text"
+                    id="newEskulGuru"
+                    list="guruSuggestionsList"
+                    required
+                    placeholder="Pilih atau ketik nama guru pembina"
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm outline-none transition"
+                  />
+                  <datalist id="guruSuggestionsList"></datalist>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="newEskulSchedule" class="block text-xs font-semibold text-slate-700 mb-1">Jadwal Latihan</label>
+                  <input
+                    type="text"
+                    id="newEskulSchedule"
+                    placeholder="Contoh: Jumat, 14.00 WIB"
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm outline-none transition"
+                  />
+                </div>
+                <div>
+                  <label for="newEskulLocation" class="block text-xs font-semibold text-slate-700 mb-1">Tempat / Ruang</label>
+                  <input
+                    type="text"
+                    id="newEskulLocation"
+                    placeholder="Contoh: Lapangan Sekolah"
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm outline-none transition"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                id="submitEskulBtn"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm"
+              >
+                <span>+ Simpan Ekstrakurikuler</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Baris Form 2: Input Siswa ke Ekstrakurikuler (Lebar Penuh) -->
+        <div class="card-elevated bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                </svg>
+              </div>
+              <div>
+                <h3 id="studentFormTitle" class="font-bold text-slate-900 text-base">Input &amp; Daftarkan Siswa ke Ekstrakurikuler</h3>
+                <p class="text-xs text-slate-500">Input siswa asli. Jika NIS/NISN sudah ada, ekstrakurikuler baru akan otomatis ditambahkan ke profil siswa tersebut.</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="cancelEditStudentBtn"
+              onclick="cancelEditStudent()"
+              class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 underline self-start sm:self-auto"
+            >
+              Batal Edit
+            </button>
+          </div>
+
+          <form id="formAddStudent" onsubmit="handleSaveStudent(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+            <input type="hidden" id="editingStudentId" value="" />
+            <div class="lg:col-span-2">
+              <label for="newStudentNis" class="block text-xs font-semibold text-slate-700 mb-1">NIS / NISN *</label>
+              <input
+                type="text"
+                id="newStudentNis"
+                required
+                placeholder="NIS / NISN asli"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 px-3.5 py-2.5 text-sm outline-none transition"
+              />
+            </div>
+
+            <div class="lg:col-span-4">
+              <label for="newStudentName" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+              <input
+                type="text"
+                id="newStudentName"
+                required
+                placeholder="Nama lengkap siswa asli"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 px-3.5 py-2.5 text-sm outline-none transition"
+              />
+            </div>
+
+            <div class="lg:col-span-2">
+              <label for="newStudentClass" class="block text-xs font-semibold text-slate-700 mb-1">Kelas *</label>
+              <input
+                type="text"
+                id="newStudentClass"
+                required
+                placeholder="VII-A / X IPA 1"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 px-3.5 py-2.5 text-sm outline-none transition"
+              />
+            </div>
+
+            <div class="lg:col-span-2">
+              <label for="newStudentEskul" class="block text-xs font-semibold text-slate-700 mb-1">Ekstrakurikuler *</label>
+              <select
+                id="newStudentEskul"
+                required
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 px-3 py-2.5 text-sm outline-none transition"
+              ></select>
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-2">
+              <button
+                type="submit"
+                id="submitStudentBtn"
+                class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm"
+              >
+                <span>+ Simpan Siswa</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tabel Daftar Guru Pembina -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Daftar Guru Pembina</h3>
+              <p class="text-xs text-slate-500">Data guru pembina yang terdaftar dan terhubung dengan ekstrakurikuler.</p>
+            </div>
+            <span id="manageGuruCount" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">0 Guru</span>
+          </div>
+          <div id="manageGuruTableContainer" class="overflow-x-auto custom-scrollbar"></div>
+        </div>
+
+        <!-- Tabel Daftar Eskul -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Daftar Ekstrakurikuler</h3>
+              <p class="text-xs text-slate-500">Kelola nama eskul, guru pembina, jadwal latihan, dan lokasi.</p>
+            </div>
+            <span id="manageEskulCount" class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">0 Eskul</span>
+          </div>
+          <div id="manageEskulTableContainer" class="overflow-x-auto custom-scrollbar"></div>
+        </div>
+
+        <!-- Tabel Daftar Siswa -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Daftar Siswa Terdaftar</h3>
+              <p class="text-xs text-slate-500">Data siswa asli beserta ekstrakurikuler yang diikuti.</p>
+            </div>
+            <span id="manageStudentCount" class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">0 Siswa</span>
+          </div>
+          <div id="manageStudentTableContainer" class="overflow-x-auto custom-scrollbar"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIKA APLIKASI                                                       -->
+  <!-- ===================================================================== -->
+  <script>
+    const ACTIVE_SESSION_KEY = 'eskulku_active_gmail_session_v3';
+    const GMAIL_ACCOUNTS_KEY = 'eskulku_gmail_accounts_v3';
+    const ACCOUNT_DATA_PREFIX = 'eskulku_data_account_v3_';
+    const GOOGLE_CLIENT_ID_KEY = 'eskulku_google_client_id_v3';
+
+    function createEmptyAccountData() {
+      return {
+        coaches: [],
+        eskuls: [],
+        students: [],
+        sessions: []
+      };
+    }
+
+    let currentUser = null;
+    let appState = createEmptyAccountData();
+    let currentDraft = {
+      eskulId: '',
+      coachName: '',
+      date: new Date().toISOString().split('T')[0],
+      topic: '',
+      records: {}
+    };
+
+    // --- UTILITAS ---
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeGmailKey(email) {
+      return String(email || '').trim().toLowerCase();
+    }
+
+    function isValidGmail(email) {
+      const clean = normalizeGmailKey(email);
+      return /^[a-z0-9._%+-]+@gmail\.com$/.test(clean);
+    }
+
+    function getInitials(nameOrEmail) {
+      const raw = String(nameOrEmail || 'G').trim();
+      if (!raw) return 'G';
+      const parts = raw.split(/\s+/);
+      if (parts.length >= 2) {
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+      }
+      return raw.slice(0, 2).toUpperCase();
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+        error: 'bg-rose-900 text-rose-50 border-rose-700',
+        info: 'bg-slate-900 text-slate-50 border-slate-700'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    // --- MANAJEMEN AKUN GMAIL ---
+    function getSavedGmailAccounts() {
+      try {
+        const raw = localStorage.getItem(GMAIL_ACCOUNTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveGmailAccountProfile(profile) {
+      const accounts = getSavedGmailAccounts();
+      const emailNorm = normalizeGmailKey(profile.email);
+      const filtered = accounts.filter((acc) => normalizeGmailKey(acc.email) !== emailNorm);
+      filtered.unshift({
+        email: emailNorm,
+        name: profile.name || emailNorm.split('@')[0],
+        lastLogin: new Date().toISOString()
+      });
+      localStorage.setItem(GMAIL_ACCOUNTS_KEY, JSON.stringify(filtered.slice(0, 10)));
+    }
+
+    function renderSavedGmailAccounts() {
+      const section = document.getElementById('savedAccountsSection');
+      const list = document.getElementById('savedAccountsList');
+      const accounts = getSavedGmailAccounts();
+
+      if (!accounts.length) {
+        section.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+
+      section.classList.remove('hidden');
+      list.innerHTML = accounts
+        .map(
+          (acc) => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-200/80 transition">
+            <button
+              type="button"
+              onclick="loginWithGmailProfile('${escapeHtml(acc.email)}', '${escapeHtml(acc.name)}')"
+              class="flex items-center gap-3 text-left flex-1 min-w-0"
+            >
+              <div class="w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                ${escapeHtml(getInitials(acc.name || acc.email))}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(acc.name || acc.email)}</div>
+                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(acc.email)}</div>
+              </div>
+            </button>
+            <button
+              type="button"
+              onclick="removeSavedGmailAccount('${escapeHtml(acc.email)}')"
+              title="Hapus akun dari daftar"
+              class="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+            >
+              Hapus
+            </button>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function removeSavedGmailAccount(email) {
+      const emailNorm = normalizeGmailKey(email);
+      const filtered = getSavedGmailAccounts().filter((acc) => normalizeGmailKey(acc.email) !== emailNorm);
+      localStorage.setItem(GMAIL_ACCOUNTS_KEY, JSON.stringify(filtered));
+      renderSavedGmailAccounts();
+      showToast('Akun Gmail dihapus dari daftar cepat.', 'info');
+    }
+
+    function triggerQuickGmailModal() {
+      const input = document.getElementById('loginGmailEmail');
+      input.focus();
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast('Masukkan alamat @gmail.com Anda pada form di bawah.', 'info');
+    }
+
+    function handleGmailFormLogin(event) {
+      event.preventDefault();
+      const rawEmail = document.getElementById('loginGmailEmail').value.trim();
+      const rawName = document.getElementById('loginGmailName').value.trim();
+
+      if (!isValidGmail(rawEmail)) {
+        showToast('Harap gunakan alamat Gmail yang valid (contoh: nama@gmail.com).', 'error');
+        return;
+      }
+
+      const emailNorm = normalizeGmailKey(rawEmail);
+      const displayName = rawName || emailNorm.split('@')[0];
+      loginWithGmailProfile(emailNorm, displayName);
+    }
+
+    function loginWithGmailProfile(email, name) {
+      const emailNorm = normalizeGmailKey(email);
+      if (!isValidGmail(emailNorm)) {
+        showToast('Hanya akun @gmail.com yang didukung.', 'error');
+        return;
+      }
+
+      const userProfile = {
+        email: emailNorm,
+        name: (name || emailNorm.split('@')[0]).trim()
+      };
+
+      currentUser = userProfile;
+      saveGmailAccountProfile(userProfile);
+      localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(userProfile));
+
+      appState = loadAccountData(emailNorm);
+      currentDraft = {
+        eskulId: appState.eskuls[0]?.id || '',
+        coachName: appState.eskuls[0]?.coach || getAllCoachNames()[0] || userProfile.name,
+        date: new Date().toISOString().split('T')[0],
+        topic: '',
+        records: {}
+      };
+      initializeDraftRecordsForEskul(currentDraft.eskulId);
+
+      updateUserHeaderUI();
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      switchTab('input');
+      showToast(`Masuk sebagai ${userProfile.email}`, 'success');
+    }
+
+    function logoutGmail() {
+      currentUser = null;
+      localStorage.removeItem(ACTIVE_SESSION_KEY);
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('gmailLoginForm').reset();
+      renderSavedGmailAccounts();
+      showToast('Anda telah keluar dari akun Gmail.', 'info');
+    }
+
+    function updateUserHeaderUI() {
+      if (!currentUser) return;
+      const initials = getInitials(currentUser.name || currentUser.email);
+      document.getElementById('desktopUserName').textContent = currentUser.name;
+      document.getElementById('desktopUserEmail').textContent = currentUser.email;
+      document.getElementById('desktopUserAvatar').textContent = initials;
+      document.getElementById('mobileUserAvatar').textContent = initials;
+    }
+
+    // --- GOOGLE IDENTITY SERVICES (OPSIONAL) ---
+    function saveGoogleClientId() {
+      const clientId = document.getElementById('googleClientIdInput').value.trim();
+      localStorage.setItem(GOOGLE_CLIENT_ID_KEY, clientId);
+      initGoogleIdentityIfConfigured();
+      showToast(clientId ? 'Google Client ID disimpan.' : 'Google Client ID dikosongkan.', 'info');
+    }
+
+    function decodeJwtPayload(token) {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(
+          atob(base64)
+            .split('')
+            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+            .join('')
+        );
+        return JSON.parse(jsonPayload);
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function handleGoogleCredentialResponse(response) {
+      if (!response || !response.credential) return;
+      const payload = decodeJwtPayload(response.credential);
+      if (!payload || !payload.email) {
+        showToast('Tidak dapat membaca informasi akun Google.', 'error');
+        return;
+      }
+      if (!isValidGmail(payload.email)) {
+        showToast('Silakan pilih akun Gmail (@gmail.com).', 'error');
+        return;
+      }
+      loginWithGmailProfile(payload.email, payload.name || payload.email.split('@')[0]);
+    }
+
+    function initGoogleIdentityIfConfigured() {
+      const savedClientId = localStorage.getItem(GOOGLE_CLIENT_ID_KEY) || '';
+      const clientIdInput = document.getElementById('googleClientIdInput');
+      if (clientIdInput) clientIdInput.value = savedClientId;
+
+      const container = document.getElementById('googleSignInButtonContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (!savedClientId || !window.google || !window.google.accounts || !window.google.accounts.id) {
+        return;
+      }
+
+      try {
+        window.google.accounts.id.initialize({
+          client_id: savedClientId,
+          callback: handleGoogleCredentialResponse
+        });
+        window.google.accounts.id.renderButton(container, {
+          theme: 'outline',
+          size: 'large',
+          text: 'signin_with',
+          shape: 'pill',
+          width: 320
+        });
+      } catch (err) {
+        console.warn('Google Identity init error:', err);
+      }
+    }
+
+    // --- PENYIMPANAN DATA PER AKUN GMAIL ---
+    function loadAccountData(email) {
+      try {
+        const key = ACCOUNT_DATA_PREFIX + normalizeGmailKey(email);
+        const raw = localStorage.getItem(key);
+        if (!raw) {
+          const empty = createEmptyAccountData();
+          localStorage.setItem(key, JSON.stringify(empty));
+          return empty;
+        }
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.eskuls) || !Array.isArray(parsed.students) || !Array.isArray(parsed.sessions)) {
+          return createEmptyAccountData();
+        }
+        if (!Array.isArray(parsed.coaches)) {
+          parsed.coaches = [];
+        }
+        return parsed;
+      } catch (err) {
+        return createEmptyAccountData();
+      }
+    }
+
+    function saveAppData() {
+      if (!currentUser || !currentUser.email) return;
+      const key = ACCOUNT_DATA_PREFIX + normalizeGmailKey(currentUser.email);
+      localStorage.setItem(key, JSON.stringify(appState));
+    }
+
+    function getAllCoachNames() {
+      const names = new Set();
+      (appState.coaches || []).forEach((c) => {
+        if (c && c.name) names.add(c.name.trim());
+      });
+      (appState.eskuls || []).forEach((e) => {
+        if (e && e.coach) names.add(e.coach.trim());
+      });
+      return Array.from(names).filter(Boolean);
+    }
+
+    // --- NAVIGASI TAB ---
+    function switchTab(tabName) {
+      const tabs = ['input', 'rekap', 'kelola'];
+      tabs.forEach((t) => {
+        const section = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          section.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-blue-700', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+        } else {
+          section.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-blue-700', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'hover:text-slate-900');
+        }
+      });
+
+      if (tabName === 'input') renderInputTab();
+      if (tabName === 'rekap') renderRekapTab();
+      if (tabName === 'kelola') renderKelolaTab();
+    }
+
+    // --- TAB 1: INPUT GURU PEMBINA ---
+    function getStudentsForEskul(eskulId) {
+      if (!eskulId) return [];
+      return appState.students.filter((st) => Array.isArray(st.eskulIds) && st.eskulIds.includes(eskulId));
+    }
+
+    function initializeDraftRecordsForEskul(eskulId) {
+      const students = getStudentsForEskul(eskulId);
+      const nextRecords = {};
+      students.forEach((st) => {
+        const existing = currentDraft.records[st.id];
+        nextRecords[st.id] = {
+          status: existing?.status || 'H',
+          score: existing?.score !== undefined ? existing.score : '',
+          note: existing?.note || ''
+        };
+      });
+      currentDraft.records = nextRecords;
+    }
+
+    function renderInputTab() {
+      const eskulSelect = document.getElementById('inputEskulSelect');
+      const guruSelect = document.getElementById('inputGuruSelect');
+      const dateInput = document.getElementById('inputDate');
+      const topicInput = document.getElementById('inputTopic');
+
+      if (!appState.eskuls.length) {
+        eskulSelect.innerHTML = '<option value="">-- Belum ada ekstrakurikuler --</option>';
+        currentDraft.eskulId = '';
+      } else {
+        if (!currentDraft.eskulId || !appState.eskuls.some((e) => e.id === currentDraft.eskulId)) {
+          currentDraft.eskulId = appState.eskuls[0].id;
+        }
+        eskulSelect.innerHTML = appState.eskuls
+          .map((e) => `<option value="${escapeHtml(e.id)}" ${e.id === currentDraft.eskulId ? 'selected' : ''}>${escapeHtml(e.name)}</option>`)
+          .join('');
+      }
+
+      const activeEskul = appState.eskuls.find((e) => e.id === currentDraft.eskulId);
+      const coaches = getAllCoachNames();
+      if (!currentDraft.coachName && activeEskul) currentDraft.coachName = activeEskul.coach;
+
+      guruSelect.innerHTML = coaches.length
+        ? coaches
+            .map((c) => `<option value="${escapeHtml(c)}" ${c === currentDraft.coachName ? 'selected' : ''}>${escapeHtml(c)}</option>`)
+            .join('')
+        : '<option value="">Belum ada guru pembina</option>';
+
+      if (currentDraft.coachName && coaches.includes(currentDraft.coachName)) {
+        guruSelect.value = currentDraft.coachName;
+      } else if (activeEskul && activeEskul.coach) {
+        currentDraft.coachName = activeEskul.coach;
+        guruSelect.value = activeEskul.coach;
+      }
+
+      dateInput.value = currentDraft.date || new Date().toISOString().split('T')[0];
+      topicInput.value = currentDraft.topic || '';
+
+      initializeDraftRecordsForEskul(currentDraft.eskulId);
+      renderInputStudentTable();
+      renderSessionHistory();
+    }
+
+    function handleInputEskulChange() {
+      const eskulId = document.getElementById('inputEskulSelect').value;
+      currentDraft.eskulId = eskulId;
+      const eskul = appState.eskuls.find((e) => e.id === eskulId);
+      if (eskul && eskul.coach) {
+        currentDraft.coachName = eskul.coach;
+        document.getElementById('inputGuruSelect').value = eskul.coach;
+      }
+      initializeDraftRecordsForEskul(eskulId);
+      renderInputStudentTable();
+    }
+
+    function handleInputMetaChange() {
+      currentDraft.coachName = document.getElementById('inputGuruSelect').value;
+      currentDraft.date = document.getElementById('inputDate').value;
+      currentDraft.topic = document.getElementById('inputTopic').value;
+    }
+
+    function renderInputStudentTable() {
+      const container = document.getElementById('inputStudentTableContainer');
+      const titleEl = document.getElementById('inputTableTitle');
+      const subtitleEl = document.getElementById('inputTableSubtitle');
+      const summaryEl = document.getElementById('draftLiveSummary');
+
+      const activeEskul = appState.eskuls.find((e) => e.id === currentDraft.eskulId);
+      const students = getStudentsForEskul(currentDraft.eskulId);
+
+      if (!activeEskul) {
+        titleEl.textContent = 'Daftar Siswa Terdaftar';
+        subtitleEl.textContent = 'Tambahkan ekstrakurikuler dan siswa terlebih dahulu pada tab "Input Guru, Eskul & Siswa".';
+        summaryEl.innerHTML = '';
+        container.innerHTML = `
+          <div class="p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-slate-700">Belum ada data ekstrakurikuler</p>
+            <p class="text-xs text-slate-500">Buka tab <span class="font-semibold text-blue-600">Input Guru, Eskul &amp; Siswa</span> untuk menambah ekstrakurikuler dan mendaftarkan siswa asli.</p>
+          </div>
+        `;
+        return;
+      }
+
+      titleEl.textContent = `Daftar Siswa — ${activeEskul.name}`;
+      subtitleEl.textContent = `Pembina: ${activeEskul.coach || '-'} • Total Anggota: ${students.length} siswa`;
+
+      if (!students.length) {
+        summaryEl.innerHTML = '';
+        container.innerHTML = `
+          <div class="p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-slate-700">Belum ada siswa terdaftar di ${escapeHtml(activeEskul.name)}</p>
+            <p class="text-xs text-slate-500">Daftarkan siswa pada tab <span class="font-semibold text-blue-600">Input Guru, Eskul &amp; Siswa</span> agar muncul di form absensi dan penilaian ini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let countH = 0, countI = 0, countS = 0, countA = 0;
+      students.forEach((st) => {
+        const stStatus = currentDraft.records[st.id]?.status || 'H';
+        if (stStatus === 'H') countH++;
+        else if (stStatus === 'I') countI++;
+        else if (stStatus === 'S') countS++;
+        else if (stStatus === 'A') countA++;
+      });
+
+      summaryEl.innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">H: ${countH}</span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">I: ${countI}</span>
+        <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">S: ${countS}</span>
+        <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">A: ${countA}</span>
+      `;
+
+      const statusOptions = [
+        { code: 'H', label: 'Hadir', activeClass: 'bg-emerald-600 text-white border-emerald-600' },
+        { code: 'I', label: 'Izin', activeClass: 'bg-amber-500 text-white border-amber-500' },
+        { code: 'S', label: 'Sakit', activeClass: 'bg-sky-600 text-white border-sky-600' },
+        { code: 'A', label: 'Alpha', activeClass: 'bg-rose-600 text-white border-rose-600' }
+      ];
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="px-4 py-3">No</th>
+              <th class="px-4 py-3">NIS / NISN</th>
+              <th class="px-4 py-3">Nama Siswa</th>
+              <th class="px-4 py-3">Kelas</th>
+              <th class="px-4 py-3">Kehadiran</th>
+              <th class="px-4 py-3">Nilai / Predikat</th>
+              <th class="px-4 py-3">Catatan Pembina</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${students
+              .map((st, idx) => {
+                const rec = currentDraft.records[st.id] || { status: 'H', score: '', note: '' };
+                return `
+                  <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition">
+                    <td class="px-4 py-3 text-xs font-semibold text-slate-500">${idx + 1}</td>
+                    <td class="px-4 py-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(st.nis)}</td>
+                    <td class="px-4 py-3 font-bold text-sm text-slate-900 whitespace-nowrap">${escapeHtml(st.name)}</td>
+                    <td class="px-4 py-3 text-xs font-semibold text-slate-600 whitespace-nowrap">${escapeHtml(st.className)}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                      <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+                        ${statusOptions
+                          .map((opt) => {
+                            const isSelected = rec.status === opt.code;
+                            return `
+                              <button
+                                type="button"
+                                onclick="setStudentAttendance('${escapeHtml(st.id)}', '${opt.code}')"
+                                class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                                  isSelected
+                                    ? opt.activeClass + ' shadow-xs'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                                }"
+                              >
+                                ${opt.code}
+                              </button>
+                            `;
+                          })
+                          .join('')}
+                      </div>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                      <input
+                        type="text"
+                        value="${escapeHtml(rec.score)}"
+                        oninput="setStudentScore('${escapeHtml(st.id)}', this.value)"
+                        placeholder="0-100 / A-D"
+                        class="w-28 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 px-3 py-1.5 text-xs font-semibold text-slate-800 outline-none transition"
+                      />
+                    </td>
+                    <td class="px-4 py-3">
+                      <input
+                        type="text"
+                        value="${escapeHtml(rec.note)}"
+                        oninput="setStudentNote('${escapeHtml(st.id)}', this.value)"
+                        placeholder="Catatan latihan / sikap..."
+                        class="w-full min-w-[160px] rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 px-3 py-1.5 text-xs text-slate-800 outline-none transition"
+                      />
+                    </td>
+                  </tr>
+                `;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function setStudentAttendance(studentId, statusCode) {
+      if (!currentDraft.records[studentId]) {
+        currentDraft.records[studentId] = { status: statusCode, score: '', note: '' };
+      } else {
+        currentDraft.records[studentId].status = statusCode;
+      }
+      renderInputStudentTable();
+    }
+
+    function setStudentScore(studentId, value) {
+      if (!currentDraft.records[studentId]) {
+        currentDraft.records[studentId] = { status: 'H', score: value, note: '' };
+      } else {
+        currentDraft.records[studentId].score = value;
+      }
+    }
+
+    function setStudentNote(studentId, value) {
+      if (!currentDraft.records[studentId]) {
+        currentDraft.records[studentId] = { status: 'H', score: '', note: value };
+      } else {
+        currentDraft.records[studentId].note = value;
+      }
+    }
+
+    function markAllAttendance(statusCode) {
+      const students = getStudentsForEskul(currentDraft.eskulId);
+      if (!students.length) {
+        showToast('Tidak ada siswa pada ekstrakurikuler terpilih.', 'error');
+        return;
+      }
+      students.forEach((st) => {
+        if (!currentDraft.records[st.id]) {
+          currentDraft.records[st.id] = { status: statusCode, score: '', note: '' };
+        } else {
+          currentDraft.records[st.id].status = statusCode;
+        }
+      });
+      renderInputStudentTable();
+      showToast(`Seluruh siswa diatur ke status "${statusCode}".`, 'info');
+    }
+
+    function resetDraftForm() {
+      currentDraft.date = new Date().toISOString().split('T')[0];
+      currentDraft.topic = '';
+      currentDraft.records = {};
+      initializeDraftRecordsForEskul(currentDraft.eskulId);
+      document.getElementById('sessionBadgeStatus').textContent = 'Sesi Baru';
+      renderInputTab();
+      showToast('Form sesi direset.', 'info');
+    }
+
+    function saveSessionRecord() {
+      const eskulId = document.getElementById('inputEskulSelect').value;
+      const coachName = document.getElementById('inputGuruSelect').value.trim();
+      const date = document.getElementById('inputDate').value;
+      const topic = document.getElementById('inputTopic').value.trim();
+
+      if (!eskulId) {
+        showToast('Pilih ekstrakurikuler terlebih dahulu.', 'error');
+        return;
+      }
+      if (!date) {
+        showToast('Tanggal pertemuan wajib diisi.', 'error');
+        return;
+      }
+
+      const students = getStudentsForEskul(eskulId);
+      if (!students.length) {
+        showToast('Belum ada siswa pada ekstrakurikuler ini.', 'error');
+        return;
+      }
+
+      const eskulObj = appState.eskuls.find((e) => e.id === eskulId);
+      const finalCoach = coachName || eskulObj?.coach || currentUser?.name || 'Guru Pembina';
+
+      const recordsCopy = {};
+      students.forEach((st) => {
+        const rec = currentDraft.records[st.id] || { status: 'H', score: '', note: '' };
+        recordsCopy[st.id] = {
+          status: rec.status || 'H',
+          score: String(rec.score ?? '').trim(),
+          note: String(rec.note ?? '').trim()
+        };
+      });
+
+      const sessionData = {
+        id: 'sesi-' + Date.now(),
+        eskulId,
+        coachName: finalCoach,
+        date,
+        topic: topic || 'Pertemuan Ekstrakurikuler',
+        records: recordsCopy,
+        createdAt: new Date().toISOString()
+      };
+
+      appState.sessions.unshift(sessionData);
+      saveAppData();
+      renderSessionHistory();
+      showToast('Pertemuan & penilaian berhasil disimpan dan direkap otomatis!', 'success');
+    }
+
+    function renderSessionHistory() {
+      const container = document.getElementById('sessionHistoryContainer');
+      const badge = document.getElementById('sessionCountBadge');
+      badge.textContent = `${appState.sessions.length} Sesi`;
+
+      if (!appState.sessions.length) {
+        container.innerHTML = '<div class="p-6 text-center text-sm text-slate-500">Belum ada pertemuan yang tersimpan.</div>';
+        return;
+      }
+
+      container.innerHTML = appState.sessions
+        .map((ses) => {
+          const eskul = appState.eskuls.find((e) => e.id === ses.eskulId);
+          const eskulName = eskul ? eskul.name : 'Eskul Dihapus';
+          const vals = Object.values(ses.records || {});
+          const hCount = vals.filter((v) => v.status === 'H').length;
+          const totalCount = vals.length;
+
+          return `
+            <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-sm text-slate-900">${escapeHtml(eskulName)}</span>
+                  <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">${escapeHtml(ses.date)}</span>
+                  <span class="text-xs text-slate-500">Pembina: <strong class="text-slate-700">${escapeHtml(ses.coachName)}</strong></span>
+                </div>
+                <p class="text-xs text-slate-600">
+                  Topik: ${escapeHtml(ses.topic)} • Hadir: <strong class="text-emerald-700">${hCount}/${totalCount}</strong> siswa
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onclick="loadSessionIntoDraft('${escapeHtml(ses.id)}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+                >
+                  Muat ke Form
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteSessionRecord('${escapeHtml(ses.id)}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
+                >
+                  Hapus
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function loadSessionIntoDraft(sessionId) {
+      const ses = appState.sessions.find((s) => s.id === sessionId);
+      if (!ses) return;
+
+      currentDraft = {
+        eskulId: ses.eskulId,
+        coachName: ses.coachName,
+        date: ses.date,
+        topic: ses.topic,
+        records: JSON.parse(JSON.stringify(ses.records || {}))
+      };
+      document.getElementById('sessionBadgeStatus').textContent = `Dimuat: ${ses.date}`;
+      renderInputTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Data sesi dimuat ke form input.', 'info');
+    }
+
+    function deleteSessionRecord(sessionId) {
+      appState.sessions = appState.sessions.filter((s) => s.id !== sessionId);
+      saveAppData();
+      renderSessionHistory();
+      showToast('Sesi pertemuan dihapus.', 'info');
+    }
+
+    // --- TAB 2: REKAPITULASI OTOMATIS ---
+    function parseScoreValue(rawScore) {
+      if (rawScore === null || rawScore === undefined) return null;
+      const trimmed = String(rawScore).trim().toUpperCase();
+      if (!trimmed) return null;
+
+      const numeric = Number(trimmed.replace(',', '.'));
+      if (!Number.isNaN(numeric) && Number.isFinite(numeric)) {
+        return numeric;
+      }
+
+      const predikatMap = { A: 92, B: 82, C: 75, D: 65 };
+      if (predikatMap[trimmed] !== undefined) {
+        return predikatMap[trimmed];
+      }
+      return null;
+    }
+
+    function computePredikatFromAverage(avg) {
+      if (avg === null || avg === undefined || Number.isNaN(avg)) return '-';
+      if (avg >= 88) return 'A (Sangat Baik)';
+      if (avg >= 78) return 'B (Baik)';
+      if (avg >= 70) return 'C (Cukup)';
+      return 'D (Perlu Bimbingan)';
+    }
+
+    function renderRekapTab() {
+      const eskulFilter = document.getElementById('filterRekapEskul');
+      const guruFilter = document.getElementById('filterRekapGuru');
+      const searchQuery = (document.getElementById('filterRekapSearch').value || '').trim().toLowerCase();
+
+      const prevEskulVal = eskulFilter.value || 'ALL';
+      const prevGuruVal = guruFilter.value || 'ALL';
+
+      eskulFilter.innerHTML =
+        '<option value="ALL">Semua Ekstrakurikuler</option>' +
+        appState.eskuls.map((e) => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}</option>`).join('');
+      if (Array.from(eskulFilter.options).some((o) => o.value === prevEskulVal)) {
+        eskulFilter.value = prevEskulVal;
+      }
+
+      const coaches = getAllCoachNames();
+      guruFilter.innerHTML =
+        '<option value="ALL">Semua Guru Pembina</option>' +
+        coaches.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (Array.from(guruFilter.options).some((o) => o.value === prevGuruVal)) {
+        guruFilter.value = prevGuruVal;
+      }
+
+      const selectedEskulId = eskulFilter.value;
+      const selectedGuru = guruFilter.value;
+
+      const matchingEskuls = appState.eskuls.filter((e) => {
+        const matchEskul = selectedEskulId === 'ALL' || e.id === selectedEskulId;
+        const matchGuru = selectedGuru === 'ALL' || (e.coach || '').toLowerCase() === selectedGuru.toLowerCase();
+        return matchEskul && matchGuru;
+      });
+      const matchingEskulIds = new Set(matchingEskuls.map((e) => e.id));
+
+      const filteredSessions = appState.sessions.filter((ses) => {
+        const matchEskul = selectedEskulId === 'ALL' || ses.eskulId === selectedEskulId;
+        const matchGuru = selectedGuru === 'ALL' || (ses.coachName || '').toLowerCase() === selectedGuru.toLowerCase();
+        return matchEskul && matchGuru;
+      });
+
+      const studentRows = [];
+      appState.students.forEach((st) => {
+        const stEskulIds = Array.isArray(st.eskulIds) ? st.eskulIds : [];
+        stEskulIds.forEach((eid) => {
+          if (!matchingEskulIds.has(eid)) return;
+          const eskulObj = appState.eskuls.find((e) => e.id === eid);
+          if (!eskulObj) return;
+
+          const eskulNamesStr = stEskulIds
+            .map((id) => appState.eskuls.find((x) => x.id === id)?.name)
+            .filter(Boolean)
+            .join(', ');
+
+          const matchesText =
+            !searchQuery ||
+            (st.name || '').toLowerCase().includes(searchQuery) ||
+            (st.nis || '').toLowerCase().includes(searchQuery) ||
+            (st.className || '').toLowerCase().includes(searchQuery) ||
+            (eskulObj.name || '').toLowerCase().includes(searchQuery) ||
+            (eskulObj.coach || '').toLowerCase().includes(searchQuery);
+
+          if (!matchesText) return;
+
+          let h = 0, i = 0, s = 0, a = 0, totalMeetings = 0;
+          const numericScores = [];
+          const rawScores = [];
+
+          filteredSessions
+            .filter((ses) => ses.eskulId === eid)
+            .forEach((ses) => {
+              const rec = ses.records?.[st.id];
+              if (!rec) return;
+              totalMeetings++;
+              if (rec.status === 'H') h++;
+              else if (rec.status === 'I') i++;
+              else if (rec.status === 'S') s++;
+              else if (rec.status === 'A') a++;
+
+              if (rec.score) {
+                rawScores.push(rec.score);
+                const parsed = parseScoreValue(rec.score);
+                if (parsed !== null) numericScores.push(parsed);
+              }
+            });
+
+          const attendancePct = totalMeetings > 0 ? Math.round((h / totalMeetings) * 100) : 0;
+          const avgScore =
+            numericScores.length > 0
+              ? Number((numericScores.reduce((acc, v) => acc + v, 0) / numericScores.length).toFixed(1))
+              : null;
+          const latestScoreText = rawScores.length > 0 ? rawScores[0] : '-';
+          const predikatText = avgScore !== null ? computePredikatFromAverage(avgScore) : latestScoreText !== '-' ? latestScoreText : '-';
+
+          studentRows.push({
+            nis: st.nis,
+            name: st.name,
+            className: st.className,
+            eskulName: eskulObj.name,
+            allEskulNames: eskulNamesStr,
+            coachName: eskulObj.coach || '-',
+            h,
+            i,
+            s,
+            a,
+            totalMeetings,
+            attendancePct,
+            avgScore,
+            predikatText
+          });
+        });
+      });
+
+      const uniqueStudentsCount = new Set(studentRows.map((r) => `${r.nis}|${r.name}`)).size;
+      const avgAttendanceAll =
+        studentRows.length > 0
+          ? Math.round(studentRows.reduce((acc, r) => acc + r.attendancePct, 0) / studentRows.length)
+          : 0;
+      const rowsWithAvg = studentRows.filter((r) => r.avgScore !== null);
+      const avgScoreAll =
+        rowsWithAvg.length > 0
+          ? (rowsWithAvg.reduce((acc, r) => acc + r.avgScore, 0) / rowsWithAvg.length).toFixed(1)
+          : '-';
+
+      document.getElementById('rekapSummaryCards').innerHTML = `
+        <div class="card-elevated bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Siswa TereKap</div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">${uniqueStudentsCount}</div>
+          <div class="text-[11px] text-slate-400 mt-1">${studentRows.length} keikutsertaan eskul</div>
+        </div>
+        <div class="card-elevated bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Pertemuan Tercatat</div>
+          <div class="text-2xl font-extrabold text-blue-700 mt-1">${filteredSessions.length}</div>
+          <div class="text-[11px] text-slate-400 mt-1">Dari ${matchingEskuls.length} ekstrakurikuler</div>
+        </div>
+        <div class="card-elevated bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Rata-Rata Kehadiran</div>
+          <div class="text-2xl font-extrabold text-emerald-700 mt-1">${avgAttendanceAll}%</div>
+          <div class="text-[11px] text-slate-400 mt-1">Persentase hadir (H)</div>
+        </div>
+        <div class="card-elevated bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Rata-Rata Nilai</div>
+          <div class="text-2xl font-extrabold text-indigo-700 mt-1">${avgScoreAll}</div>
+          <div class="text-[11px] text-slate-400 mt-1">Berdasarkan input pembina</div>
+        </div>
+      `;
+
+      const studentTableContainer = document.getElementById('rekapStudentTableContainer');
+      if (!studentRows.length) {
+        studentTableContainer.innerHTML = '<div class="p-8 text-center text-sm text-slate-500">Belum ada data rekapitulasi siswa yang sesuai dengan filter.</div>';
+      } else {
+        studentTableContainer.innerHTML = `
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="px-4 py-3">No</th>
+                <th class="px-4 py-3">NIS / NISN</th>
+                <th class="px-4 py-3">Nama Siswa</th>
+                <th class="px-4 py-3">Kelas</th>
+                <th class="px-4 py-3">Eskul</th>
+                <th class="px-4 py-3">Pembina</th>
+                <th class="px-4 py-3 text-center">H</th>
+                <th class="px-4 py-3 text-center">I</th>
+                <th class="px-4 py-3 text-center">S</th>
+                <th class="px-4 py-3 text-center">A</th>
+                <th class="px-4 py-3 text-center">% Hadir</th>
+                <th class="px-4 py-3 text-center">Rata-Rata</th>
+                <th class="px-4 py-3">Predikat / Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${studentRows
+                .map(
+                  (r, idx) => `
+                  <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition">
+                    <td class="px-4 py-3 text-xs font-semibold text-slate-500">${idx + 1}</td>
+                    <td class="px-4 py-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(r.nis)}</td>
+                    <td class="px-4 py-3 font-bold text-sm text-slate-900 whitespace-nowrap">${escapeHtml(r.name)}</td>
+                    <td class="px-4 py-3 text-xs font-semibold text-slate-600 whitespace-nowrap">${escapeHtml(r.className)}</td>
+                    <td class="px-4 py-3 text-xs font-semibold text-blue-700 whitespace-nowrap">${escapeHtml(r.eskulName)}</td>
+                    <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(r.coachName)}</td>
+                    <td class="px-4 py-3 text-center text-xs font-bold text-emerald-700">${r.h}</td>
+                    <td class="px-4 py-3 text-center text-xs font-bold text-amber-700">${r.i}</td>
+                    <td class="px-4 py-3 text-center text-xs font-bold text-sky-700">${r.s}</td>
+                    <td class="px-4 py-3 text-center text-xs font-bold text-rose-700">${r.a}</td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap">
+                      <span class="px-2.5 py-1 rounded-full text-xs font-bold ${
+                        r.attendancePct >= 75
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-amber-50 text-amber-700 border border-amber-200'
+                      }">${r.attendancePct}%</span>
+                    </td>
+                    <td class="px-4 py-3 text-center text-xs font-extrabold text-slate-900">${r.avgScore !== null ? r.avgScore : '-'}</td>
+                    <td class="px-4 py-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(r.predikatText)}</td>
+                  </tr>
+                `
+                )
+                .join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const eskulTableContainer = document.getElementById('rekapEskulTableContainer');
+      if (!matchingEskuls.length) {
+        eskulTableContainer.innerHTML = '<div class="p-8 text-center text-sm text-slate-500">Belum ada data ekstrakurikuler.</div>';
+      } else {
+        eskulTableContainer.innerHTML = `
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="px-4 py-3">Ekstrakurikuler</th>
+                <th class="px-4 py-3">Guru Pembina</th>
+                <th class="px-4 py-3 text-center">Jumlah Siswa</th>
+                <th class="px-4 py-3 text-center">Jumlah Pertemuan</th>
+                <th class="px-4 py-3 text-center">Rata-Rata Kehadiran</th>
+                <th class="px-4 py-3 text-center">Rata-Rata Nilai</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${matchingEskuls
+                .map((e) => {
+                  const members = getStudentsForEskul(e.id);
+                  const eskulSessions = appState.sessions.filter((s) => s.eskulId === e.id);
+
+                  let totalRecs = 0, totalH = 0;
+                  const scores = [];
+                  eskulSessions.forEach((s) => {
+                    Object.values(s.records || {}).forEach((rec) => {
+                      totalRecs++;
+                      if (rec.status === 'H') totalH++;
+                      const parsed = parseScoreValue(rec.score);
+                      if (parsed !== null) scores.push(parsed);
+                    });
+                  });
+
+                  const attAvg = totalRecs > 0 ? Math.round((totalH / totalRecs) * 100) : 0;
+                  const valAvg = scores.length > 0 ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '-';
+
+                  return `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition">
+                      <td class="px-4 py-3 font-bold text-sm text-slate-900 whitespace-nowrap">${escapeHtml(e.name)}</td>
+                      <td class="px-4 py-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(e.coach || '-')}</td>
+                      <td class="px-4 py-3 text-center text-xs font-bold text-slate-800">${members.length}</td>
+                      <td class="px-4 py-3 text-center text-xs font-bold text-blue-700">${eskulSessions.length}</td>
+                      <td class="px-4 py-3 text-center text-xs font-bold text-emerald-700">${attAvg}%</td>
+                      <td class="px-4 py-3 text-center text-xs font-extrabold text-indigo-700">${valAvg}</td>
+                    </tr>
+                  `;
+                })
+                .join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      document.getElementById('printMetaInfo').textContent =
+        `Akun Gmail: ${currentUser?.email || '-'} • Dicetak pada: ${new Date().toLocaleString('id-ID')}`;
+    }
+
+    function exportRekapCSV() {
+      const eskulId = document.getElementById('filterRekapEskul').value;
+      const guruVal = document.getElementById('filterRekapGuru').value;
+      const searchQuery = (document.getElementById('filterRekapSearch').value || '').trim().toLowerCase();
+
+      const matchingEskuls = appState.eskuls.filter((e) => {
+        const mE = eskulId === 'ALL' || e.id === eskulId;
+        const mG = guruVal === 'ALL' || (e.coach || '').toLowerCase() === guruVal.toLowerCase();
+        return mE && mG;
+      });
+      const matchingIds = new Set(matchingEskuls.map((e) => e.id));
+      const matchingSessions = appState.sessions.filter((ses) => {
+        const mE = eskulId === 'ALL' || ses.eskulId === eskulId;
+        const mG = guruVal === 'ALL' || (ses.coachName || '').toLowerCase() === guruVal.toLowerCase();
+        return mE && mG;
+      });
+
+      const headers = [
+        'NIS/NISN',
+        'Nama Siswa',
+        'Kelas',
+        'Ekstrakurikuler',
+        'Guru Pembina',
+        'Hadir (H)',
+        'Izin (I)',
+        'Sakit (S)',
+        'Alpha (A)',
+        'Persentase Hadir (%)',
+        'Rata-Rata Nilai',
+        'Predikat'
+      ];
+
+      const lines = [headers.join(',')];
+
+      appState.students.forEach((st) => {
+        (st.eskulIds || []).forEach((eid) => {
+          if (!matchingIds.has(eid)) return;
+          const eskul = appState.eskuls.find((e) => e.id === eid);
+          if (!eskul) return;
+
+          const textMatch =
+            !searchQuery ||
+            (st.name || '').toLowerCase().includes(searchQuery) ||
+            (st.nis || '').toLowerCase().includes(searchQuery) ||
+            (st.className || '').toLowerCase().includes(searchQuery) ||
+            (eskul.name || '').toLowerCase().includes(searchQuery);
+          if (!textMatch) return;
+
+          let h = 0, i = 0, s = 0, a = 0, total = 0;
+          const nums = [];
+          matchingSessions
+            .filter((ses) => ses.eskulId === eid)
+            .forEach((ses) => {
+              const rec = ses.records?.[st.id];
+              if (!rec) return;
+              total++;
+              if (rec.status === 'H') h++;
+              else if (rec.status === 'I') i++;
+              else if (rec.status === 'S') s++;
+              else if (rec.status === 'A') a++;
+              const p = parseScoreValue(rec.score);
+              if (p !== null) nums.push(p);
+            });
+
+          const pct = total > 0 ? Math.round((h / total) * 100) : 0;
+          const avg = nums.length > 0 ? (nums.reduce((x, y) => x + y, 0) / nums.length).toFixed(1) : '-';
+          const pred = nums.length > 0 ? computePredikatFromAverage(Number(avg)) : '-';
+
+          const row = [
+            st.nis,
+            st.name,
+            st.className,
+            eskul.name,
+            eskul.coach || '-',
+            h,
+            i,
+            s,
+            a,
+            pct,
+            avg,
+            pred
+          ].map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`);
+
+          lines.push(row.join(','));
+        });
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `rekap-eskul-${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('File CSV rekapitulasi berhasil diunduh.', 'success');
+    }
+
+    // --- TAB 3: INPUT GURU, ESKUL & SISWA ---
+    function renderKelolaTab() {
+      const sel = document.getElementById('newStudentEskul');
+      if (!appState.eskuls.length) {
+        sel.innerHTML = '<option value="">-- Tambah eskul terlebih dahulu --</option>';
+      } else {
+        sel.innerHTML = appState.eskuls
+          .map((e) => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)} (${escapeHtml(e.coach)})</option>`)
+          .join('');
+      }
+
+      const guruDatalist = document.getElementById('guruSuggestionsList');
+      if (guruDatalist) {
+        guruDatalist.innerHTML = getAllCoachNames()
+          .map((name) => `<option value="${escapeHtml(name)}"></option>`)
+          .join('');
+      }
+
+      document.getElementById('manageGuruCount').textContent = `${(appState.coaches || []).length} Guru`;
+      document.getElementById('manageEskulCount').textContent = `${appState.eskuls.length} Eskul`;
+      document.getElementById('manageStudentCount').textContent = `${appState.students.length} Siswa`;
+
+      renderManageGuruTable();
+      renderManageEskulTable();
+      renderManageStudentTable();
+    }
+
+    // CRUD Guru Pembina
+    function startEditGuru(guruId) {
+      const guru = (appState.coaches || []).find((g) => g.id === guruId);
+      if (!guru) return;
+      document.getElementById('editingGuruId').value = guru.id;
+      document.getElementById('newGuruNip').value = guru.nip || '';
+      document.getElementById('newGuruName').value = guru.name;
+      document.getElementById('newGuruPhone').value = guru.phone || '';
+      document.getElementById('newGuruNote').value = guru.note || '';
+      document.getElementById('guruFormTitle').textContent = 'Edit Data Guru Pembina';
+      document.getElementById('submitGuruBtn').innerHTML = '<span>Perbarui Data Guru Pembina</span>';
+      document.getElementById('cancelEditGuruBtn').classList.remove('hidden');
+    }
+
+    function cancelEditGuru() {
+      document.getElementById('editingGuruId').value = '';
+      document.getElementById('formAddGuru').reset();
+      document.getElementById('guruFormTitle').textContent = 'Input Guru Pembina';
+      document.getElementById('submitGuruBtn').innerHTML = '<span>+ Simpan Data Guru Pembina</span>';
+      document.getElementById('cancelEditGuruBtn').classList.add('hidden');
+    }
+
+    function handleSaveGuru(event) {
+      event.preventDefault();
+      if (!Array.isArray(appState.coaches)) appState.coaches = [];
+
+      const editId = document.getElementById('editingGuruId').value.trim();
+      const nip = document.getElementById('newGuruNip').value.trim();
+      const name = document.getElementById('newGuruName').value.trim();
+      const phone = document.getElementById('newGuruPhone').value.trim();
+      const note = document.getElementById('newGuruNote').value.trim();
+
+      if (!name) {
+        showToast('Nama guru pembina wajib diisi.', 'error');
+        return;
+      }
+
+      if (editId) {
+        const target = appState.coaches.find((g) => g.id === editId);
+        if (target) {
+          const oldName = target.name;
+          target.nip = nip;
+          target.name = name;
+          target.phone = phone;
+          target.note = note;
+
+          appState.eskuls.forEach((e) => {
+            if (e.coach === oldName) e.coach = name;
+          });
+          appState.sessions.forEach((s) => {
+            if (s.coachName === oldName) s.coachName = name;
+          });
+
+          saveAppData();
+          cancelEditGuru();
+          renderKelolaTab();
+          showToast(`Data guru pembina "${name}" diperbarui.`, 'success');
+          return;
+        }
+      }
+
+      const duplicate = appState.coaches.find((g) => g.name.toLowerCase() === name.toLowerCase());
+      if (duplicate) {
+        duplicate.nip = nip || duplicate.nip;
+        duplicate.phone = phone || duplicate.phone;
+        duplicate.note = note || duplicate.note;
+        saveAppData();
+        cancelEditGuru();
+        renderKelolaTab();
+        showToast(`Profil guru pembina "${name}" diperbarui.`, 'info');
+        return;
+      }
+
+      appState.coaches.push({
+        id: 'guru-' + Date.now(),
+        nip,
+        name,
+        phone,
+        note
+      });
+      saveAppData();
+      cancelEditGuru();
+      renderKelolaTab();
+      showToast(`Guru pembina "${name}" ditambahkan.`, 'success');
+    }
+
+    function renderManageGuruTable() {
+      const container = document.getElementById('manageGuruTableContainer');
+      const coaches = appState.coaches || [];
+      if (!coaches.length) {
+        container.innerHTML = '<div class="p-6 text-center text-sm text-slate-500">Belum ada guru pembina yang diinput secara khusus. Anda juga bisa mengisi nama pembina langsung saat menambah ekstrakurikuler.</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="px-4 py-3">No</th>
+              <th class="px-4 py-3">NIP / NUPTK</th>
+              <th class="px-4 py-3">Nama Guru Pembina</th>
+              <th class="px-4 py-3">Kontak &amp; Keterangan</th>
+              <th class="px-4 py-3 text-center">Eskul Dibina</th>
+              <th class="px-4 py-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${coaches
+              .map((g, idx) => {
+                const eskulBinaan = appState.eskuls.filter((e) => e.coach.toLowerCase() === g.name.toLowerCase());
+                return `
+                <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition">
+                  <td class="px-4 py-3 text-xs font-semibold text-slate-500">${idx + 1}</td>
+                  <td class="px-4 py-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(g.nip || '-')}</td>
+                  <td class="px-4 py-3 font-bold text-sm text-slate-900 whitespace-nowrap">${escapeHtml(g.name)}</td>
+                  <td class="px-4 py-3 text-xs text-slate-600">
+                    <div>${escapeHtml(g.phone || '-')}</div>
+                    ${g.note ? `<div class="text-[11px] text-slate-400">${escapeHtml(g.note)}</div>` : ''}
+                  </td>
+                  <td class="px-4 py-3 text-center whitespace-nowrap">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                      ${eskulBinaan.length} Eskul
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onclick="startEditGuru('${escapeHtml(g.id)}')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onclick="deleteGuru('${escapeHtml(g.id)}')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function deleteGuru(guruId) {
+      appState.coaches = (appState.coaches || []).filter((g) => g.id !== guruId);
+      saveAppData();
+      cancelEditGuru();
+      renderKelolaTab();
+      showToast('Data guru pembina dihapus.', 'info');
+    }
+
+    // CRUD Eskul
+    function startEditEskul(eskulId) {
+      const eskul = appState.eskuls.find((e) => e.id === eskulId);
+      if (!eskul) return;
+      document.getElementById('editingEskulId').value = eskul.id;
+      document.getElementById('newEskulName').value = eskul.name;
+      document.getElementById('newEskulGuru').value = eskul.coach;
+      document.getElementById('newEskulSchedule').value = eskul.schedule || '';
+      document.getElementById('newEskulLocation').value = eskul.location || '';
+      document.getElementById('eskulFormTitle').textContent = 'Edit Ekstrakurikuler';
+      document.getElementById('submitEskulBtn').innerHTML = '<span>Perbarui Ekstrakurikuler</span>';
+      document.getElementById('cancelEditEskulBtn').classList.remove('hidden');
+    }
+
+    function cancelEditEskul() {
+      document.getElementById('editingEskulId').value = '';
+      document.getElementById('formAddEskul').reset();
+      document.getElementById('eskulFormTitle').textContent = 'Input Ekstrakurikuler';
+      document.getElementById('submitEskulBtn').innerHTML = '<span>+ Simpan Ekstrakurikuler</span>';
+      document.getElementById('cancelEditEskulBtn').classList.add('hidden');
+    }
+
+    function handleSaveEskul(event) {
+      event.preventDefault();
+      const editId = document.getElementById('editingEskulId').value.trim();
+      const name = document.getElementById('newEskulName').value.trim();
+      const coach = document.getElementById('newEskulGuru').value.trim();
+      const schedule = document.getElementById('newEskulSchedule').value.trim();
+      const location = document.getElementById('newEskulLocation').value.trim();
+
+      if (!name || !coach) {
+        showToast('Nama eskul dan guru pembina wajib diisi.', 'error');
+        return;
+      }
+
+      if (!Array.isArray(appState.coaches)) appState.coaches = [];
+      if (!appState.coaches.some((g) => g.name.toLowerCase() === coach.toLowerCase())) {
+        appState.coaches.push({
+          id: 'guru-' + Date.now() + '-auto',
+          nip: '',
+          name: coach,
+          phone: '',
+          note: 'Pembina Ekstrakurikuler'
+        });
+      }
+
+      if (editId) {
+        const target = appState.eskuls.find((e) => e.id === editId);
+        if (target) {
+          target.name = name;
+          target.coach = coach;
+          target.schedule = schedule;
+          target.location = location;
+          saveAppData();
+          cancelEditEskul();
+          renderKelolaTab();
+          showToast(`Ekstrakurikuler "${name}" diperbarui.`, 'success');
+          return;
+        }
+      }
+
+      appState.eskuls.push({
+        id: 'eskul-' + Date.now(),
+        name,
+        coach,
+        schedule,
+        location
+      });
+      saveAppData();
+      cancelEditEskul();
+      renderKelolaTab();
+      showToast(`Ekstrakurikuler "${name}" ditambahkan.`, 'success');
+    }
+
+    function deleteEskul(eskulId) {
+      appState.eskuls = appState.eskuls.filter((e) => e.id !== eskulId);
+      appState.students.forEach((st) => {
+        st.eskulIds = (st.eskulIds || []).filter((id) => id !== eskulId);
+      });
+      appState.students = appState.students.filter((st) => (st.eskulIds || []).length > 0);
+      appState.sessions = appState.sessions.filter((ses) => ses.eskulId !== eskulId);
+      if (currentDraft.eskulId === eskulId) {
+        currentDraft.eskulId = appState.eskuls[0]?.id || '';
+        currentDraft.records = {};
+      }
+      saveAppData();
+      renderKelolaTab();
+      showToast('Ekstrakurikuler beserta data terkait dihapus.', 'info');
+    }
+
+    function renderManageEskulTable() {
+      const container = document.getElementById('manageEskulTableContainer');
+      if (!appState.eskuls.length) {
+        container.innerHTML = '<div class="p-6 text-center text-sm text-slate-500">Belum ada ekstrakurikuler. Gunakan form di atas untuk menambah eskul.</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="px-4 py-3">Nama Eskul</th>
+              <th class="px-4 py-3">Guru Pembina</th>
+              <th class="px-4 py-3">Jadwal &amp; Lokasi</th>
+              <th class="px-4 py-3 text-center">Jumlah Siswa</th>
+              <th class="px-4 py-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${appState.eskuls
+              .map((e) => {
+                const count = getStudentsForEskul(e.id).length;
+                return `
+                <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition">
+                  <td class="px-4 py-3 font-bold text-sm text-slate-900 whitespace-nowrap">${escapeHtml(e.name)}</td>
+                  <td class="px-4 py-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(e.coach)}</td>
+                  <td class="px-4 py-3 text-xs text-slate-600">
+                    <div>${escapeHtml(e.schedule || '-')}</div>
+                    <div class="text-[11px] text-slate-400">${escapeHtml(e.location || '-')}</div>
+                  </td>
+                  <td class="px-4 py-3 text-center text-xs font-bold text-blue-700">${count}</td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onclick="startEditEskul('${escapeHtml(e.id)}')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onclick="deleteEskul('${escapeHtml(e.id)}')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // CRUD Siswa
+    function startEditStudent(studentId) {
+      const st = appState.students.find((s) => s.id === studentId);
+      if (!st) return;
+      document.getElementById('editingStudentId').value = st.id;
+      document.getElementById('newStudentNis').value = st.nis;
+      document.getElementById('newStudentName').value = st.name;
+      document.getElementById('newStudentClass').value = st.className;
+      if (st.eskulIds && st.eskulIds.length) {
+        document.getElementById('newStudentEskul').value = st.eskulIds[0];
+      }
+      document.getElementById('studentFormTitle').textContent = 'Edit Data Siswa';
+      document.getElementById('submitStudentBtn').innerHTML = '<span>Perbarui Siswa</span>';
+      document.getElementById('cancelEditStudentBtn').classList.remove('hidden');
+    }
+
+    function cancelEditStudent() {
+      document.getElementById('editingStudentId').value = '';
+      document.getElementById('formAddStudent').reset();
+      document.getElementById('studentFormTitle').textContent = 'Input & Daftarkan Siswa ke Ekstrakurikuler';
+      document.getElementById('submitStudentBtn').innerHTML = '<span>+ Simpan Siswa</span>';
+      document.getElementById('cancelEditStudentBtn').classList.add('hidden');
+    }
+
+    function handleSaveStudent(event) {
+      event.preventDefault();
+      if (!appState.eskuls.length) {
+        showToast('Tambahkan ekstrakurikuler terlebih dahulu sebelum mendaftarkan siswa.', 'error');
+        return;
+      }
+
+      const editId = document.getElementById('editingStudentId').value.trim();
+      const nis = document.getElementById('newStudentNis').value.trim();
+      const name = document.getElementById('newStudentName').value.trim();
+      const className = document.getElementById('newStudentClass').value.trim();
+      const eskulId = document.getElementById('newStudentEskul').value;
+
+      if (!nis || !name || !className || !eskulId) {
+        showToast('Lengkapi semua field wajib siswa.', 'error');
+        return;
+      }
+
+      if (editId) {
+        const target = appState.students.find((s) => s.id === editId);
+        if (target) {
+          target.nis = nis;
+          target.name = name;
+          target.className = className;
+          if (!Array.isArray(target.eskulIds)) target.eskulIds = [];
+          if (!target.eskulIds.includes(eskulId)) target.eskulIds.push(eskulId);
+          saveAppData();
+          cancelEditStudent();
+          renderKelolaTab();
+          showToast(`Data siswa "${name}" diperbarui.`, 'success');
+          return;
+        }
+      }
+
+      const existingByNis = appState.students.find((s) => s.nis.toLowerCase() === nis.toLowerCase());
+      if (existingByNis) {
+        existingByNis.name = name;
+        existingByNis.className = className;
+        if (!Array.isArray(existingByNis.eskulIds)) existingByNis.eskulIds = [];
+        if (!existingByNis.eskulIds.includes(eskulId)) {
+          existingByNis.eskulIds.push(eskulId);
+        }
+        saveAppData();
+        cancelEditStudent();
+        renderKelolaTab();
+        showToast(`Siswa "${name}" diperbarui & didaftarkan ke eskul terpilih.`, 'success');
+        return;
+      }
+
+      appState.students.push({
+        id: 'siswa-' + Date.now(),
+        nis,
+        name,
+        className,
+        eskulIds: [eskulId]
+      });
+      saveAppData();
+      cancelEditStudent();
+      renderKelolaTab();
+      showToast(`Siswa "${name}" berhasil ditambahkan.`, 'success');
+    }
+
+    function deleteStudent(studentId) {
+      appState.students = appState.students.filter((s) => s.id !== studentId);
+      appState.sessions.forEach((ses) => {
+        if (ses.records && ses.records[studentId]) {
+          delete ses.records[studentId];
+        }
+      });
+      saveAppData();
+      renderKelolaTab();
+      showToast('Data siswa dihapus.', 'info');
+    }
+
+    function renderManageStudentTable() {
+      const container = document.getElementById('manageStudentTableContainer');
+      if (!appState.students.length) {
+        container.innerHTML = '<div class="p-6 text-center text-sm text-slate-500">Belum ada siswa asli yang diinput. Gunakan form di atas untuk mendaftarkan siswa.</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="px-4 py-3">NIS / NISN</th>
+              <th class="px-4 py-3">Nama Siswa</th>
+              <th class="px-4 py-3">Kelas</th>
+              <th class="px-4 py-3">Ekstrakurikuler Diikuti</th>
+              <th class="px-4 py-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${appState.students
+              .map((st) => {
+                const eskulBadges = (st.eskulIds || [])
+                  .map((eid) => appState.eskuls.find((e) => e.id === eid)?.name)
+                  .filter(Boolean)
+                  .map((ename) => `<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mr-1 mb-1">${escapeHtml(ename)}</span>`)
+                  .join('');
+
+                return `
+                <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition">
+                  <td class="px-4 py-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(st.nis)}</td>
+                  <td class="px-4 py-3 font-bold text-sm text-slate-900 whitespace-nowrap">${escapeHtml(st.name)}</td>
+                  <td class="px-4 py-3 text-xs font-semibold text-slate-600 whitespace-nowrap">${escapeHtml(st.className)}</td>
+                  <td class="px-4 py-3">${eskulBadges || '<span class="text-xs text-slate-400">-</span>'}</td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onclick="startEditStudent('${escapeHtml(st.id)}')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onclick="deleteStudent('${escapeHtml(st.id)}')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function clearAllAccountData() {
+      appState = createEmptyAccountData();
+      saveAppData();
+      currentDraft = {
+        eskulId: '',
+        coachName: currentUser?.name || '',
+        date: new Date().toISOString().split('T')[0],
+        topic: '',
+        records: {}
+      };
+      cancelEditGuru();
+      cancelEditEskul();
+      cancelEditStudent();
+      renderKelolaTab();
+      showToast('Seluruh data pada akun ini telah dibersihkan.', 'info');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSavedGmailAccounts();
+      initGoogleIdentityIfConfigured();
+
+      try {
+        const activeRaw = localStorage.getItem(ACTIVE_SESSION_KEY);
+        if (activeRaw) {
+          const parsed = JSON.parse(activeRaw);
+          if (parsed && parsed.email && isValidGmail(parsed.email)) {
+            loginWithGmailProfile(parsed.email, parsed.name || parsed.email.split('@')[0]);
+          }
+        }
+      } catch (err) {
+        console.warn('Gagal memulihkan sesi:', err);
+      }
+    });
+  </script>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleIdentityIfConfigured()"></script>
+</body>
+</html>
